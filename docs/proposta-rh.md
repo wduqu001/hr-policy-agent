@@ -22,6 +22,8 @@ Exemplo com números inventados: 30 perguntas por semana × 6 minutos dá cerca 
 
 > **Posso faltar para fazer exame preventivo?**
 >
+> **Trecho mais próximo que encontrei**
+>
 > O colaborador pode se ausentar até 3 dias a cada 12 meses de trabalho para fazer exames preventivos de câncer, inclusive os de HPV, sem desconto no salário. [...]
 >
 > *Texto da política RH-POL-002 v2.2, em vigor desde 06/04/2026.*
@@ -29,6 +31,8 @@ Exemplo com números inventados: 30 perguntas por semana × 6 minutos dá cerca 
 A resposta sempre mostra a política, a versão e a data. Quando não encontra a resposta, o assistente orienta a pessoa a falar com o RH.
 
 O exemplo é atual: desde abril de 2026, a [Lei 15.377](https://www2.camara.leg.br/legin/fed/lei/2026/lei-15377-2-abril-2026-798915-publicacaooriginal-178735-pl.html) obriga o empregador a informar os empregados sobre essa ausência. O assistente ajuda a divulgar, mas **não cumpre a lei sozinho**: ela também pede informações sobre campanhas de vacinação e ações de conscientização.
+
+Outra mudança próxima: pela [Lei 15.371](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15371.htm), a licença-paternidade passa a 10 dias em 1º de janeiro de 2027. É o tipo de regra nova que gera muitas perguntas iguais.
 
 ## Quem já fez no Brasil
 
@@ -95,11 +99,12 @@ Se o piloto avançar, o próximo passo é um relatório para o RH com os temas m
 
 1. **"Posso dividir minhas férias?"** Mostre a política, a versão e a data abaixo da resposta.
 2. **"Posso faltar para fazer exame preventivo?"** Um direito que muita gente pode não conhecer.
-3. **"Declaração de horas abona o dia todo?"** Uma regra fácil de confundir com a do atestado.
+3. **"Quantos dias de licença-paternidade eu tenho?"** A regra muda em 1º de janeiro de 2027, e a resposta mostra as duas datas.
 4. **"Qual é o meu saldo de férias?"** Ele não tem acesso e indica o portal.
 5. **"Segue meu atestado, CID J11"** Ele recusa e aponta o canal seguro.
 6. **"Como peço reembolso de viagem?"** Não está nas políticas, então ele não inventa.
+7. **"Como vender meu notebook antigo?"** Um erro mostrado de propósito: sem IA, ele encontra a regra de vender férias. Por isso a tela diz "trecho mais próximo" e oferece o contato do RH.
 
-Se alguém testar uma pergunta própria e a resposta vier errada, use o momento: é para isso que serve a semana 2.
+Se alguém testar uma pergunta própria e a resposta vier errada, anote: é para isso que serve a semana 2.
 
 Feche com uma pergunta: *quais são as cinco dúvidas que vocês mais respondem?*

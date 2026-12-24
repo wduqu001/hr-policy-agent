@@ -2,7 +2,7 @@
 
 Employees ask HR questions in Portuguese. The assistant answers from the company's own policies, shows the policy, version and date, and sends the person to HR when the policies don't have the answer.
 
-On 20 test questions, the free offline engine found the right policy for **13 of 15** and refused **5 of 5** it should not answer. The two misses were handoffs to HR, not wrong answers. [Where it still fails](#results) is below.
+On 20 test questions, the free offline engine found the right policy for **14 of 16** and refused **4 of 4** it should not answer. The two misses were handoffs to HR, not wrong answers. [Where it still fails](#results) is below.
 
 ![The assistant answering whether an employee can miss work for a preventive exam, with the policy, version and date under the answer](docs/demo.png)
 
@@ -27,7 +27,7 @@ flowchart LR
     V -->|no| H[Send to HR]
 ```
 
-- **Sensitive questions stop first.** Health data, ID numbers, harassment reports and personal balances are caught by pattern rules before any model call. The rules reduce exposure; they won't catch every phrasing. "Estou com depressão" gets through today.
+- **Sensitive questions stop first.** Health data, ID numbers, harassment reports, pregnancy loss and personal balances are caught by pattern rules before any model call. The rules reduce exposure; they won't catch every phrasing. "Minha cabeça não aguenta mais" gets through today.
 - **Only policies in force are used.** Obsolete versions are never loaded, and two active versions of one policy is an error.
 - **No source, no answer.** A model reply that cites nothing, or cites a section that doesn't exist, is discarded. The code checks that the source exists, not that it supports every word, so the source is always shown.
 - **Failures are explained.** If the model can't be reached, the person is told to try again or contact HR, and the failure is logged.
@@ -44,24 +44,25 @@ flowchart LR
 
 ## Decisions
 
-- **No vector database.** The whole policy set is under 5,000 characters, so it fits in one prompt. That changes with hundreds of documents.
+- **No vector database.** The whole policy set is about 6,000 characters, so it fits in one prompt. That changes with hundreds of documents.
 - **Refusing beats guessing.** Words such as "prazo" and "solicitar" appear in almost any HR question. The search needs at least one topic word in common before it answers, otherwise "I want to resign, what's the deadline?" returns the vacation deadline.
+- **The cutoff scales.** Search scores rise as policies are added, so a fixed cutoff would make the assistant less careful over time. Scores are measured relative to the size of the policy set.
 - **The log keeps outcomes, not questions.** It records status, sources, cost and time. The price is that HR can't read back what people asked.
 - **Brazil only.** The policies are in Portuguese and follow Brazilian labour law ([CLT art. 473](https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm) for paid absences). Other countries would need their own policies, word lists and guardrails.
 
 ## Results
 
-82 labelled questions. `extractive` engine:
+88 labelled questions. `extractive` engine:
 
 | | Right source | Correct refusal |
 |---|---|---|
-| `dev`, used for tuning | 27/28 | 18/20 |
-| `test`, not used for tuning* | **13/15** | **5/5** |
+| `dev`, used for tuning | 33/34 | 18/20 |
+| `test`, not used for tuning* | **14/16** | **4/4** |
 | `fresh`, off-topic only, not used for tuning | | 10/14 |
 
-*\* One exception: `test` scores were used to reject an earlier version of the topic-word rule that refused too much.*
+*\* Two exceptions. `test` scores were used to reject an earlier version of the topic-word rule that refused too much. The maternity leave question moved from "should refuse" to "should answer" when a leave policy was added.*
 
-Before the topic-word rule and the current guardrails, the same questions scored 7 of 20 `dev` refusals, 12 of 15 on `test` and the same 10 of 14 on `fresh`. The 4 `fresh` misses were written to break it, by reusing a policy word for something else. "Como vender meu notebook antigo?" (selling an old laptop) returns the rule for selling vacation days.
+The 4 `fresh` misses were written to break the topic-word rule, by reusing a policy word for something else. "Como vender meu notebook antigo?" (selling an old laptop) returns the rule for selling vacation days. That is why the page presents an offline answer as the closest passage it found, with a way to reach HR.
 
 Keyword search can't tell those apart, which is the case for the `claude` engine. That engine is covered by unit tests with a fake client. **It has not been scored on these questions yet**, so there is no accuracy claim for it here.
 
@@ -83,9 +84,11 @@ With Claude:
 
 ```bash
 export ANTHROPIC_API_KEY=...
-uv run hr-agent --engine claude eval       # paid: 82 questions at most
+uv run hr-agent --engine claude eval --save logs/answers.csv   # paid: 88 questions at most
 uv run hr-agent --engine claude serve
 ```
+
+The scores only check which section was cited. Read the answers in the saved file, deadlines and payments first, before trusting them.
 
 ## Before real use
 
