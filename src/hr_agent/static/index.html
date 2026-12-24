@@ -28,6 +28,7 @@ article.away .tag{color:var(--warn)}
 .tag{font-size:14px;font-weight:600;color:var(--accent);margin-bottom:4px!important}
 article.error .tag{color:var(--muted)}
 .source{margin-top:12px!important;border-top:1px solid var(--line);padding-top:10px;font-size:15px;color:var(--accent)}
+.other{margin-top:6px!important;font-size:15px;color:var(--muted)}
 details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:15px}
 summary{cursor:pointer;color:var(--accent)}
 details p{margin-top:6px;color:var(--muted)}
@@ -48,6 +49,7 @@ footer{margin-top:28px;font-size:14px;color:var(--muted)}
 </main>
 <script>
 const ideas = ["Posso dividir minhas férias?", "Qual o prazo para entregar o atestado?", "Posso faltar para fazer exame preventivo?", "Esqueci de bater o ponto, e agora?", "Qual é o meu saldo de férias?"];
+const HR = "rh@nimbaria.example";
 const LABELS = {error: "Assistente fora do ar", invalid: "Pergunta muito curta ou longa"};
 const $ = id => document.getElementById(id);
 const add = (parent, tag, text, cls) => {
@@ -63,6 +65,8 @@ function show(question, reply) {
   if (!answered) card.className = LABELS[reply.status] ? "error" : "away";
   add(card, "h2", question);
   if (!answered) add(card, "p", LABELS[reply.status] || "Melhor falar com o canal certo", "tag");
+  const verbatim = answered && reply.sources.some(s => s.text === reply.text);
+  if (verbatim) add(card, "p", "Trecho mais próximo que encontrei", "tag");
   add(card, "p", reply.text);
   for (const s of reply.sources || []) {
     const since = "Em vigor desde " + s.effective.split("-").reverse().join("/");
@@ -75,6 +79,7 @@ function show(question, reply) {
     add(box, "p", s.text);
     add(box, "p", since);
   }
+  if (answered) add(card, "p", "Não era isso? Fale com o RH: " + HR, "other");
   $("answers").prepend(card);
 }
 async function ask(question) {
@@ -86,7 +91,7 @@ async function ask(question) {
     show(question, await r.json());
     $("question").value = "";
   } catch {
-    show(question, {status: "error", text: "Não consegui responder agora. Tente de novo em instantes ou fale com o RH: rh@nimbaria.example."});
+    show(question, {status: "error", text: "Não consegui responder agora. Tente de novo em instantes ou fale com o RH: " + HR});
   } finally {
     $("send").disabled = false;
   }

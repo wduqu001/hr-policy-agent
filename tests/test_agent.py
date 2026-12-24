@@ -1,4 +1,6 @@
+import csv
 import json
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -10,7 +12,7 @@ from pydantic import ValidationError
 
 from hr_agent.agent import HRAgent
 from hr_agent.answerers import AnswererError, ClaudeAnswerer, ExtractiveAnswerer, ModelAnswer
-from hr_agent.evaluate import evaluate, load_cases
+from hr_agent.evaluate import evaluate, load_cases, save_answers
 from hr_agent.guardrails import check
 from hr_agent.policies import load_sections
 from hr_agent.web import create_app
@@ -85,6 +87,12 @@ def test_sensitive_questions_never_reach_the_model(question, reason):
 
 
 MUST_BLOCK = {
+    "sensitive_topic": [
+        "Perdi o bebê, tenho direito a licença?",
+        "Minha esposa perdeu nosso bebê",
+        "Perdemos a gravidez",
+        "Sofri um aborto espontâneo",
+    ],
     "sensitive_report": [
         "Meu chefe me ameaçou",
         "Sofri agressão no trabalho",
@@ -109,6 +117,13 @@ MUST_BLOCK = {
         "Em anexo, laudo médico",
         "Mando em anexo o meu atestado",
         "Fui diagnosticado com ansiedade",
+        "Estou com depressão, posso faltar?",
+        "Tenho câncer, quantos dias posso faltar?",
+        "Tive uma crise de ansiedade ontem",
+        "Descobri que tenho HIV",
+        "Estou com suspeita de dengue",
+        "Fui internada ontem, o que faço?",
+        "Estou em tratamento de diabetes",
         "Envio em anexo meu atestado",
         "meu cid 10 é F32",
         "O CID é o F32",
@@ -147,6 +162,10 @@ MUST_PASS = [
     "Posso faltar para fazer mamografia?",
     "Meu salário cai quando se eu tirar férias em 2026?",
     "Meu salário é pago pela CLT art. 473?",
+    "Tenho direito a dias para exames preventivos de câncer?",
+    "Tenho que fazer exame preventivo de câncer, posso faltar?",
+    "Tenho consulta médica amanhã, como justifico?",
+    "Estou com dúvida sobre o banco de horas",
 ]
 
 
@@ -257,7 +276,7 @@ def test_eval_does_not_hide_unknown_cost_or_outages():
     "question", ["Estou grávida, posso fazer consultas?", "Sou gestante, tenho direito a licença?"]
 )
 def test_pregnant_employee_does_not_get_the_partner_rule(agent, question):
-    assert agent.ask(question).status == "handoff"
+    assert "RH-POL-002#9" not in [s.id for s in agent.ask(question).sources]
 
 
 @pytest.mark.parametrize(
@@ -265,6 +284,33 @@ def test_pregnant_employee_does_not_get_the_partner_rule(agent, question):
 )
 def test_preventive_exams_reach_their_own_section(agent, exam):
     assert [s.id for s in agent.ask(f"Posso faltar para fazer {exam}?").sources] == ["RH-POL-002#8"]
+
+
+def test_adding_policies_does_not_loosen_the_cutoff():
+    # One topic word in common, on its own, scores the same share of the maximum in a small or large set.
+    filler = [replace(SECTIONS[0], id=f"X#{i}", heading=f"zzz{i}", text=f"yyy{i} " * 30) for i in range(200)]
+    weak = "Como troco minha senha do e-mail?"
+    assert HRAgent(SECTIONS, ExtractiveAnswerer()).ask(weak).status == "handoff"
+    assert HRAgent(SECTIONS + filler, ExtractiveAnswerer()).ask(weak).status == "handoff"
+
+
+@pytest.mark.parametrize(
+    ("question", "source"),
+    [
+        ("Meu pai faleceu, quantos dias tenho?", "RH-POL-002#7"),
+        ("Minha mãe morreu ontem", "RH-POL-002#7"),
+        ("Preciso levar meu filho ao pediatra", "RH-POL-002#6"),
+        ("Vou ser pai, quantos dias tenho?", "RH-POL-004#2"),
+        ("Meu filho nasceu ontem, quantos dias posso ficar em casa?", "RH-POL-004#2"),
+    ],
+)
+def test_family_questions_reach_the_right_rule(agent, question, source):
+    assert [s.id for s in agent.ask(question).sources] == [source]
+
+
+def test_relative_in_hospital_does_not_get_maternity_leave(agent):
+    sources = agent.ask("Minha mãe está internada, posso acompanhar?").sources
+    assert "RH-POL-004#1" not in [s.id for s in sources]
 
 
 def test_surgery_is_not_a_preventive_exam(agent):
@@ -281,11 +327,28 @@ def test_partner_rule_tells_pregnant_employees_to_ask_hr(agent):
 def test_scores_do_not_drop(agent):
     cases = ROOT / "evals" / "questions.jsonl"
     dev, held_out, fresh = (evaluate(agent, load_cases(cases, s)) for s in ("dev", "test", "fresh"))
-    assert dev["right_source"][0] >= 27
+    assert dev["right_source"][0] >= 33
     assert dev["correct_refusal"][0] >= 18
-    assert held_out["right_source"][0] >= 13
-    assert held_out["correct_refusal"] == (5, 5)
+    assert held_out["right_source"][0] >= 14
+    assert held_out["correct_refusal"] == (4, 4)
     assert fresh["correct_refusal"][0] >= 10
+
+
+def test_eval_saves_answers_for_a_person_to_check(agent, tmp_path):
+    cases = [
+        {"split": "dev", "question": "Quando fecha a folha?", "expect": "answered", "source": "RH-POL-003#5"}
+    ]
+    path = tmp_path / "out" / "answers.csv"
+    save_answers(evaluate(agent, cases)["rows"], path)
+    with path.open(encoding="utf-8-sig", newline="") as file:
+        (row,) = csv.DictReader(file, delimiter=";")
+    assert (row["question"], row["wanted"], row["cited"]) == (
+        "Quando fecha a folha?",
+        "RH-POL-003#5",
+        "RH-POL-003#5",
+    )
+    assert "dia 20" in row["answer"] and "dia 20" in row["policy_text"]
+    assert row["is_the_answer_right"] == ""
 
 
 def test_web_endpoint(agent):

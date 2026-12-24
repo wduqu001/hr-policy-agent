@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .agent import HRAgent
 from .answerers import AnswererError, ClaudeAnswerer, ExtractiveAnswerer
-from .evaluate import evaluate, load_cases
+from .evaluate import evaluate, load_cases, save_answers
 from .policies import load_sections
 
 
@@ -32,6 +32,7 @@ def main() -> None:
     evaluation = commands.add_parser("eval")
     evaluation.add_argument("--split", choices=["dev", "test", "fresh"])
     evaluation.add_argument("--cases", type=Path, default=Path("evals/questions.jsonl"))
+    evaluation.add_argument("--save", type=Path, help="write every answer to this CSV file for review")
     serve = commands.add_parser("serve")
     serve.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
@@ -50,6 +51,9 @@ def main() -> None:
         print(f"{'cost_usd':16} {'unknown' if result['cost_usd'] is None else result['cost_usd']}")
         for failure in result["failures"]:
             print(f"  MISS {failure}")
+        if args.save:
+            save_answers(result["rows"], args.save)
+            print(f"answers saved to {args.save}")
     else:
         import uvicorn
 

@@ -10,7 +10,7 @@ from .guardrails import check
 from .policies import Section
 from .search import Index
 
-MIN_SCORE = 3.0
+MIN_SCORE = 1.14  # just over one rare word in common
 HANDOFF = (
     "Não encontrei essa resposta nas políticas vigentes. Para não arriscar uma informação errada, "
     "fale com o RH: rh@nimbaria.example."

@@ -28,7 +28,8 @@ SYNONYMS = {
     "adiar": "remarcar", "marcar": "solicitar", "pedir": "solicitar", "mandar": "enviar",
     "timesheet": "folha", "mamografia": "preventivos",
     "papanicolau": "preventivos",
-    "recebo": "pagamento", "pago": "pagamento",
+    "nasceu": "nascimento", "gestante": "maternidade",
+    "adotei": "adotar", "recebo": "pagamento", "pago": "pagamento",
 }  # fmt: skip
 
 
@@ -45,8 +46,9 @@ def normalize(text: str) -> str:
 
 
 def tokenize(text: str, expand: bool = False) -> list[str]:
-    text = normalize(text).replace("home office", "homeoffice")
+    text = normalize(text).replace("home office", "homeoffice").replace("ficar em casa", "")
     text = re.sub(r"\bexames? d[aeo] (prostata|mama|colo do utero|utero)\b", "exame preventivos", text)
+    text = re.sub(r"\bser pai\b", "paternidade", text)
     words = re.findall(r"[a-z0-9]+", text)
     words = [w for w in words if w not in STOPWORDS]
     if expand:
@@ -71,7 +73,11 @@ class Index:
         return math.log(1 + (len(self.docs) - n + 0.5) / (n + 0.5))
 
     def search(self, question: str, k: int = 3) -> list[tuple[Section, float]]:
-        """Best sections that share at least one topic word with the question."""
+        """Best sections that share at least one topic word with the question.
+
+        Scores are relative to the rarest possible word, so a cutoff keeps its meaning as policies are added.
+        """
+        rarest = math.log(1 + (len(self.docs) - 0.5) / 1.5)
         terms = set(tokenize(question, expand=True))
         topics = terms - GENERIC_STEMS
         scored = []
@@ -81,5 +87,5 @@ class Index:
             norm = self.k1 * (1 - self.b + self.b * length / self.average)
             score = sum(self._idf(t) * doc[t] * (self.k1 + 1) / (doc[t] + norm) for t in terms if t in doc)
             if score > 0:
-                scored.append((section, score))
+                scored.append((section, score / rarest))
         return sorted(scored, key=lambda pair: -pair[1])[:k]

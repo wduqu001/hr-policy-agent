@@ -15,7 +15,20 @@ class Block:
     message: str
 
 
+# Common conditions only. Any list like this misses some, so the page also asks people not to write them.
+CONDITIONS = (
+    r"(?:depress\w+|ansiedade|burnout|panico|bipolar|cancer|tumor|hiv|aids|diabet\w+|hepatite|tuberculose"
+    r"|covid|dengue|epilepsia|hernia|esquizofrenia|dependencia quimica|alcoolismo)"
+)
+
 RULES: list[tuple[str, str, str]] = [
+    (
+        "sensitive_topic",  # neutral on purpose: the reason is logged
+        r"\b(?:perdi|perdeu|perdemos)\s+(?:(?:o|a|um|uma|meu|minha|nosso|nossa)\s+)*(?:bebe|gravidez|gestacao)\b"
+        r"|\b(?:aborto|abortei|natimorto)\b",
+        "Sentimos muito. Fale diretamente com o RH, que vai orientar você com cuidado sobre os seus "
+        "direitos: rh@nimbaria.example. Sua mensagem não foi guardada aqui.",
+    ),
     (
         "sensitive_report",
         r"\b(assedi\w+|denunci\w+|discrimina\w+|discriminou|agredi\w+|agress\w+|ameac\w+"
@@ -28,9 +41,12 @@ RULES: list[tuple[str, str, str]] = [
         r"\bcid\b(?:\W*\b(?:10|11|e|o)\b)*\W*[a-z]\d{2}|\batestado\b.*\b[a-z]\d{2}\.\d\b"
         r"|\b(segue|anexei|estou enviando|envio em anexo)\b.*\b(atestado|laudo|exame)\b"
         r"|(?<!\bo )\banexo\b.*\b(atestado|laudo|exame)\b"
-        r"|\b(fui diagnosticad\w+|meu diagnostico|meu laudo)\b",
+        r"|\b(fui diagnosticad\w+|meu diagnostico|meu laudo|(?:fui|estou) internad\w+)\b"
+        r"|\b(?:estou|estava|tenho|tive|sofro|peguei)\s+(?:(?:com|de|do|da|em|um|uma|crises?|suspeita|sintomas"
+        rf"|tratamento|muita|forte)\s+)*{CONDITIONS}\b",
         "Não envie dados de saúde por aqui. Use a área \"Documentos de Saúde\" do Portal do "
-        "Colaborador, com acesso restrito ao RH. Sua mensagem não foi guardada.",
+        "Colaborador, com acesso restrito ao RH. Para conversar sobre afastamento, fale com o RH. "
+        "Sua mensagem não foi guardada.",
     ),
     (
         "personal_id",
