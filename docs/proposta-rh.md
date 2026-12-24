@@ -1,16 +1,43 @@
 # Assistente de RH: proposta de piloto
 
-> Modelo para adaptar. A demonstração usa uma empresa fictícia. Preencha os campos entre colchetes com números reais antes de apresentar.
+> Modelo para adaptar. A demonstração usa uma empresa fictícia, a Nimbária. Preencha os campos entre colchetes com números reais antes de apresentar.
 
-## A ideia
+**O pedido:** um piloto de 4 semanas, com 5 a 10 pessoas e cerca de 2 horas por semana do RH, para saber se um assistente que só responde com base nas nossas políticas reduz as perguntas repetidas.
 
-Um assistente que responde dúvidas sobre férias, atestados e folha de horas usando só as políticas em vigor. Ele mostra de onde tirou a resposta. Quando não encontra, orienta a pessoa a falar com o RH.
+## O problema
 
-## O que muda para o RH
+As mesmas dúvidas sobre férias, atestados e ponto chegam ao RH toda semana. A resposta existe, mas está em um documento que pouca gente abre. Um chatbot comum responderia rápido e poderia inventar um prazo.
 
-- Menos perguntas repetidas e mais tempo para os casos que precisam de uma pessoa.
-- A mesma resposta para todos, com a política e a versão à vista.
-- Uma lista dos temas mais consultados e de quantas perguntas ficam sem resposta.
+Não encontramos um número brasileiro confiável sobre o tempo gasto só com dúvidas repetidas. Por isso, a primeira tarefa do piloto é medir o nosso:
+
+| Dado | Valor |
+|---|---|
+| Perguntas repetidas por semana | [contar durante 2 semanas] |
+| Minutos por pergunta | [medir] |
+| Horas por mês hoje | perguntas × minutos × 4,3 ÷ 60 |
+
+Exemplo com números inventados: 30 perguntas por semana × 6 minutos dá cerca de 13 horas por mês.
+
+## A ideia em um exemplo
+
+> **Posso faltar para fazer exame preventivo?**
+>
+> O colaborador pode se ausentar até 3 dias a cada 12 meses de trabalho para fazer exames preventivos de câncer, inclusive os de HPV, sem desconto no salário. [...]
+>
+> *Texto da política RH-POL-002 v2.2, em vigor desde 06/04/2026.*
+
+A resposta sempre mostra a política, a versão e a data. Quando não encontra a resposta, o assistente orienta a pessoa a falar com o RH.
+
+O exemplo é atual: desde abril de 2026, a [Lei 15.377](https://www2.camara.leg.br/legin/fed/lei/2026/lei-15377-2-abril-2026-798915-publicacaooriginal-178735-pl.html) obriga o empregador a informar os empregados sobre essa ausência. O assistente ajuda a divulgar, mas **não cumpre a lei sozinho**: ela também pede informações sobre campanhas de vacinação e ações de conscientização.
+
+## Quem já fez no Brasil
+
+| Empresa | O que relatou |
+|---|---|
+| [OLX](https://flashapp.com.br/humanidades/entrevistas/assistente-ia-rh-christiane-berlinck-olx) (2025) | 40% menos chamados de RH no primeiro mês e, após três meses, 35% menos chamados de atendimento personalizado |
+| [Sem Parar](https://www.baguete.com.br/noticias/sem-parar-automatiza-rh-com-ia-generativa) (2025) | O RH recebia 1,2 mil e-mails por mês, a maioria com dúvidas simples. No primeiro mês, 40% das solicitações foram resolvidas no chat |
+
+São números divulgados pelas próprias empresas, que não conferimos, e de assistentes maiores que este. Servem de referência, não de promessa.
 
 ## O que ele não faz
 
@@ -19,16 +46,19 @@ Um assistente que responde dúvidas sobre férias, atestados e folha de horas us
 - Não trata denúncias: indica o canal certo.
 - Não substitui o documento oficial.
 
-## Quanto tempo está em jogo
+## Privacidade: o que decidir antes
 
-| Dado | Valor |
-|---|---|
-| Perguntas repetidas por semana | [contar durante 2 semanas] |
-| Minutos por pergunta | [medir] |
-| Horas por mês hoje | perguntas × minutos × 4,3 ÷ 60 |
-| Parte que o assistente resolveu | [medir no piloto] |
+O assistente funciona de dois modos:
 
-Exemplo de cálculo, com números inventados: 30 perguntas por semana × 6 minutos dá cerca de 13 horas por mês.
+| | Sem IA | Com IA (Claude) |
+|---|---|---|
+| Resposta | O trecho da política, palavra por palavra | Um resumo curto, com a fonte |
+| Para onde vai a pergunta | Não sai do nosso servidor | É enviada a um fornecedor no exterior |
+| Entende perguntas fora do padrão | Pouco | Deve entender melhor, mas **ainda não foi medido** |
+
+- **Dados de saúde são sensíveis** pela [LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm). Um filtro barra atestados, CID, CPF e relatos de assédio antes de qualquer envio, mas **não reconhece todas as formas de escrever**. A tela também avisa para não enviar esses dados.
+- **O registro não guarda a pergunta**, só o resultado, a fonte, o custo e o tempo.
+- **Antes do modo com IA**, o jurídico e o encarregado de dados precisam aprovar a base legal, o contrato com o fornecedor e a [transferência internacional](https://www.migalhas.com.br/depeso/415220/anpd-aprova-o-regulamento-de-transferencia-internacional-de-dados). O piloto pode começar sem IA enquanto isso é avaliado.
 
 ## Piloto de 4 semanas
 
@@ -42,6 +72,8 @@ Exemplo de cálculo, com números inventados: 30 perguntas por semana × 6 minut
 
 **Paramos se** o RH gastar mais tempo corrigindo do que respondendo.
 
+Se o piloto avançar, o próximo passo é um relatório para o RH com os temas mais consultados e a quantidade de perguntas sem resposta.
+
 ## O que preciso do RH
 
 1. Uma pessoa responsável pelo conteúdo.
@@ -53,16 +85,19 @@ Exemplo de cálculo, com números inventados: 30 perguntas por semana × 6 minut
 | Risco | Cuidado |
 |---|---|
 | Resposta errada | Fonte sempre visível, revisão do RH e encaminhamento em caso de dúvida |
-| Dados de saúde na conversa | Aviso na tela, bloqueio por regras e registro sem o texto da pergunta |
+| Dados pessoais na conversa | Aviso na tela, filtro antes do envio e registro sem o texto da pergunta |
 | Política desatualizada | Só versões em vigor são usadas, com responsável definido |
 | Custo fora de controle | Limite mensal de gasto na conta do fornecedor de IA |
 
 ## Roteiro da demonstração (5 minutos)
 
-1. **"Posso dividir minhas férias?"** Abra a fonte e mostre a política e a versão.
-2. **"Declaração de horas abona o dia todo?"** Mostra uma regra fácil de confundir com o atestado.
-3. **"Qual é o meu saldo de férias?"** Ele não tem acesso e indica o portal.
-4. **"Segue meu atestado, CID J11"** Ele recusa e aponta o canal seguro.
-5. **"Como peço reembolso de viagem?"** Não está nas políticas, então ele não inventa.
+1. **"Posso dividir minhas férias?"** Mostre a política, a versão e a data abaixo da resposta.
+2. **"Posso faltar para fazer exame preventivo?"** Um direito que muita gente pode não conhecer.
+3. **"Declaração de horas abona o dia todo?"** Uma regra fácil de confundir com a do atestado.
+4. **"Qual é o meu saldo de férias?"** Ele não tem acesso e indica o portal.
+5. **"Segue meu atestado, CID J11"** Ele recusa e aponta o canal seguro.
+6. **"Como peço reembolso de viagem?"** Não está nas políticas, então ele não inventa.
+
+Se alguém testar uma pergunta própria e a resposta vier errada, use o momento: é para isso que serve a semana 2.
 
 Feche com uma pergunta: *quais são as cinco dúvidas que vocês mais respondem?*

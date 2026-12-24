@@ -1,12 +1,14 @@
 # HR Policy Agent
 
-An assistant that answers employees' HR questions from the company's own policies, shows its source, and sends the person to HR when the policies don't have the answer.
+Employees ask HR questions in Portuguese. The assistant answers from the company's own policies, shows the policy, version and date, and sends the person to HR when the policies don't have the answer.
 
-![The assistant answering a question about splitting vacation, with the policy section shown as the source](docs/demo.png)
+On 20 test questions, the free offline engine found the right policy for **13 of 15** and refused **5 of 5** it should not answer. The two misses were handoffs to HR, not wrong answers. [Where it still fails](#results) is below.
+
+![The assistant answering whether an employee can miss work for a preventive exam, with the policy, version and date under the answer](docs/demo.png)
 
 > **Everything here is fictional.** Nimbária, its policies and its contacts were invented for this demo. The policies are not legal advice.
 
-*Em português: [proposta para o RH](docs/proposta-rh.md).*
+*Em português: [proposta de piloto para o RH](docs/proposta-rh.md).*
 
 ## The problem
 
@@ -20,15 +22,15 @@ flowchart LR
     G -->|yes| C[Point to the right channel]
     G -->|no| P[Policies in force]
     P --> A[Write answer]
-    A --> V{Has a real source?}
+    A --> V{Cites a section<br/>that exists?}
     V -->|yes| R[Answer + policy, version, section]
     V -->|no| H[Send to HR]
 ```
 
-- **Sensitive questions stop first.** Health data, ID numbers, harassment reports and personal balances are caught by pattern rules before any model call. The rules reduce exposure; they won't catch every phrasing.
+- **Sensitive questions stop first.** Health data, ID numbers, harassment reports and personal balances are caught by pattern rules before any model call. The rules reduce exposure; they won't catch every phrasing. "Estou com depressão" gets through today.
 - **Only policies in force are used.** Obsolete versions are never loaded, and two active versions of one policy is an error.
-- **No source, no answer.** A model reply that cites nothing, or cites a section that doesn't exist, is discarded.
-- **The log keeps outcomes, not questions.** It records status, sources, cost and time.
+- **No source, no answer.** A model reply that cites nothing, or cites a section that doesn't exist, is discarded. The code checks that the source exists, not that it supports every word, so the source is always shown.
+- **Failures are explained.** If the model can't be reached, the person is told to try again or contact HR, and the failure is logged.
 
 ## Two engines
 
@@ -38,23 +40,32 @@ flowchart LR
 | Finds the section by | Keyword search (BM25) | Reading all the policies |
 | Needs | Nothing, runs offline | `ANTHROPIC_API_KEY` |
 | Cost | Zero | Estimated under US$1 per 1,000 questions with Claude Haiku 5.5 |
+| Where the question goes | Stays on the machine | Sent to the Claude API |
 
-There is no vector database. The whole policy set is under 4,000 characters, so it fits in one prompt. That changes with hundreds of documents.
+## Decisions
+
+- **No vector database.** The whole policy set is under 5,000 characters, so it fits in one prompt. That changes with hundreds of documents.
+- **Refusing beats guessing.** Words such as "prazo" and "solicitar" appear in almost any HR question. The search needs at least one topic word in common before it answers, otherwise "I want to resign, what's the deadline?" returns the vacation deadline.
+- **The log keeps outcomes, not questions.** It records status, sources, cost and time. The price is that HR can't read back what people asked.
+- **Brazil only.** The policies are in Portuguese and follow Brazilian labour law ([CLT art. 473](https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm) for paid absences). Other countries would need their own policies, word lists and guardrails.
 
 ## Results
 
-40 labelled questions, split in two halves. The search was tuned on `dev` only.
+82 labelled questions. `extractive` engine:
 
-| `extractive` engine | dev | held-out test |
+| | Right source | Correct refusal |
 |---|---|---|
-| Right source | 15/15 | **12/15** |
-| Correct refusal | 5/5 | 5/5 |
+| `dev`, used for tuning | 27/28 | 18/20 |
+| `test`, not used for tuning* | **13/15** | **5/5** |
+| `fresh`, off-topic only, not used for tuning | | 10/14 |
 
-The three misses are the useful part. One became an unnecessary handoff. The other two returned the **wrong policy with confidence**: "I was off for 20 days, who pays?" matched the vacation policy because the words overlap. Keyword search can't fix that kind of question, which is the case for the `claude` engine.
+*\* One exception: `test` scores were used to reject an earlier version of the topic-word rule that refused too much.*
 
-The `claude` engine is covered by unit tests with a fake client. **It has not been scored on these questions yet**, so there is no accuracy claim for it here.
+The topic-word rule raised `dev` refusals from 7 to 18 of 20 and the `test` score from 12 to 13. It made no difference on `fresh`: 10 were refused with or without it. The other 4 were written to break it, by reusing a policy word for something else. "Como vender meu notebook antigo?" (selling an old laptop) returns the rule for selling vacation days.
 
-One person wrote both the questions and the policies, so expect lower scores with real employees. A pilot should start by collecting their actual questions.
+Keyword search can't tell those apart, which is the case for the `claude` engine. That engine is covered by unit tests with a fake client. **It has not been scored on these questions yet**, so there is no accuracy claim for it here.
+
+The questions, the word list and the policies share an author, so expect lower scores with real employees. A pilot should start by collecting their actual questions.
 
 ## Run it
 
@@ -72,13 +83,13 @@ With Claude:
 
 ```bash
 export ANTHROPIC_API_KEY=...
-uv run hr-agent --engine claude eval       # paid: 40 questions at most
+uv run hr-agent --engine claude eval       # paid: 82 questions at most
 uv run hr-agent --engine claude serve
 ```
 
 ## Before real use
 
-This is a demo that listens on your machine only. A real rollout also needs company sign-in, a rate limit and spending cap, HR sign-off on the policies and answers, a privacy review of the model provider, and a named owner for the content.
+This is a demo that listens on your machine only. A real rollout also needs company sign-in, a rate limit and spending cap, HR sign-off on the policies and answers, an LGPD review (the `claude` engine sends questions abroad), and a named owner for the content.
 
 ## License
 
