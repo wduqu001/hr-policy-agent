@@ -48,6 +48,7 @@ footer{margin-top:28px;font-size:14px;color:var(--muted)}
 </main>
 <script>
 const ideas = ["Posso dividir minhas férias?", "Qual o prazo para entregar o atestado?", "Posso faltar para fazer exame preventivo?", "Esqueci de bater o ponto, e agora?", "Qual é o meu saldo de férias?"];
+const LABELS = {error: "Assistente fora do ar", invalid: "Pergunta muito curta ou longa"};
 const $ = id => document.getElementById(id);
 const add = (parent, tag, text, cls) => {
   const node = document.createElement(tag);
@@ -59,9 +60,9 @@ const add = (parent, tag, text, cls) => {
 function show(question, reply) {
   const card = document.createElement("article");
   const answered = reply.status === "answered";
-  if (!answered) card.className = reply.status === "error" ? "error" : "away";
+  if (!answered) card.className = LABELS[reply.status] ? "error" : "away";
   add(card, "h2", question);
-  if (!answered) add(card, "p", reply.status === "error" ? "Assistente fora do ar" : "Melhor falar com o canal certo", "tag");
+  if (!answered) add(card, "p", LABELS[reply.status] || "Melhor falar com o canal certo", "tag");
   add(card, "p", reply.text);
   for (const s of reply.sources || []) {
     const since = "Em vigor desde " + s.effective.split("-").reverse().join("/");
@@ -80,13 +81,15 @@ async function ask(question) {
   $("send").disabled = true;
   try {
     const r = await fetch("/api/ask", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({question})});
+    if (r.status === 422) return show(question, {status: "invalid", text: "Escreva uma pergunta de 3 a 500 letras."});
     if (!r.ok) throw new Error(r.status);
     show(question, await r.json());
     $("question").value = "";
   } catch {
-    show(question, {status: "error", text: "Não consegui responder agora. Tente de novo em instantes."});
+    show(question, {status: "error", text: "Não consegui responder agora. Tente de novo em instantes ou fale com o RH: rh@nimbaria.example."});
+  } finally {
+    $("send").disabled = false;
   }
-  $("send").disabled = false;
 }
 $("form").onsubmit = e => { e.preventDefault(); ask($("question").value.trim()); };
 for (const text of ideas) add($("ideas"), "button", text).onclick = () => ask(text);

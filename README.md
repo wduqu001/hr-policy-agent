@@ -61,7 +61,7 @@ flowchart LR
 
 *\* One exception: `test` scores were used to reject an earlier version of the topic-word rule that refused too much.*
 
-The topic-word rule raised `dev` refusals from 7 to 18 of 20 and the `test` score from 12 to 13. It made no difference on `fresh`: 10 were refused with or without it. The other 4 were written to break it, by reusing a policy word for something else. "Como vender meu notebook antigo?" (selling an old laptop) returns the rule for selling vacation days.
+Before the topic-word rule and the current guardrails, the same questions scored 7 of 20 `dev` refusals, 12 of 15 on `test` and the same 10 of 14 on `fresh`. The 4 `fresh` misses were written to break it, by reusing a policy word for something else. "Como vender meu notebook antigo?" (selling an old laptop) returns the rule for selling vacation days.
 
 Keyword search can't tell those apart, which is the case for the `claude` engine. That engine is covered by unit tests with a fake client. **It has not been scored on these questions yet**, so there is no accuracy claim for it here.
 

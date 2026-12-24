@@ -73,8 +73,8 @@ class HRAgent:
             return Reply("handoff", HANDOFF, "no_policy_found")
         try:
             draft = self.answerer.answer(question, found)
-        except AnswererError:
-            return Reply("error", UNAVAILABLE, "engine_unavailable", cost_usd=None)
+        except AnswererError as error:
+            return Reply("error", UNAVAILABLE, f"engine_unavailable: {error}", cost_usd=None)
         if not draft.source_ids:
             return Reply("handoff", HANDOFF, "not_supported_by_policy", cost_usd=draft.cost_usd)
         by_id = {s.id: s for s in found}

@@ -26,8 +26,8 @@ SYNONYMS = {
     "vendo": "vender", "homeoffice": "remoto", "casa": "remoto", "casar": "casamento",
     "faleceu": "luto", "morreu": "luto", "falecimento": "luto", "mudar": "remarcar",
     "adiar": "remarcar", "marcar": "solicitar", "pedir": "solicitar", "mandar": "enviar",
-    "entregar": "entregar", "timesheet": "folha", "mamografia": "preventivos",
-    "papanicolau": "preventivos", "gravida": "gravidez", "gestante": "gravidez",
+    "timesheet": "folha", "mamografia": "preventivos",
+    "papanicolau": "preventivos", "prostata": "preventivos", "mama": "preventivos",
     "recebo": "pagamento", "pago": "pagamento",
 }  # fmt: skip
 

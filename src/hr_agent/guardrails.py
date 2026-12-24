@@ -18,7 +18,7 @@ class Block:
 RULES: list[tuple[str, str, str]] = [
     (
         "sensitive_report",
-        r"\b(assedi\w+|denunci\w+|discriminacao|discriminad\w+|agredi\w+|agress\w+|ameac\w+"
+        r"\b(assedi\w+|denunci\w+|discrimina\w+|discriminou|agredi\w+|agress\w+|ameac\w+"
         r"|humilh\w+|racis\w+|homofob\w+)\b",
         "Esse assunto merece uma pessoa, não um assistente. Fale com o Canal de Ética ou "
         "diretamente com o RH. Sua mensagem não foi guardada aqui.",
@@ -27,7 +27,7 @@ RULES: list[tuple[str, str, str]] = [
         "health_data",
         r"\bcid\b(?:\W*\b(?:10|11|e|o)\b)*\W*[a-z]\d{2}|\batestado\b.*\b[a-z]\d{2}\.\d\b"
         r"|\b(segue|anexei|estou enviando|envio em anexo)\b.*\b(atestado|laudo|exame)\b"
-        r"|(?<!\bo )(?<!\bem )\banexo\b (?:o |meu |um )?(atestado|laudo|exame)\b"
+        r"|(?<!\bo )\banexo\b.*\b(atestado|laudo|exame)\b"
         r"|\b(fui diagnosticad\w+|meu diagnostico|meu laudo)\b",
         "Não envie dados de saúde por aqui. Use a área \"Documentos de Saúde\" do Portal do "
         "Colaborador, com acesso restrito ao RH. Sua mensagem não foi guardada.",
@@ -40,7 +40,7 @@ RULES: list[tuple[str, str, str]] = [
     (
         "personal_lookup",
         r"\b(meu|minha|meus|minhas)\s+(saldo|holerite|contracheque)\b"
-        r"|\b(qual|quanto|ver|mostra\w*|consultar|saber)\b.*\bmeu salario\b(?! cai\b)"
+        r"|\b(qual|quanto|ver|mostra\w*|consultar|saber)\b.*\bmeu salario\b(?! cai\b)|\bmeu salario\b.*\d{3}"
         r"|\bquant[oa]s?\b(?! tempo| prazo).*\b(ainda (?:tenho|posso)|me restam|sobraram|ainda$)"
         r"|\b(salario|holerite) d[oa] (?!empresa\b)\w+|\bquanto [oa] \w+ ganha\b",
         "Não tenho acesso a dados individuais. Consulte seu saldo e seus documentos no Portal do "

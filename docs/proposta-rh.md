@@ -65,8 +65,10 @@ O assistente funciona de dois modos:
 | Semana | O que acontece | Quem |
 |---|---|---|
 | 1 | Reunir as políticas em vigor e 30 perguntas reais, sem nomes | RH |
-| 2 | Ajustar o assistente e conferir cada resposta | TI e RH |
-| 3 e 4 | Liberar para 5 a 10 pessoas e revisar os erros | Todos |
+| 2 | Ajustar o assistente, conferir cada resposta e publicar em ambiente interno com login | TI e RH |
+| 3 e 4 | Liberar para 5 a 10 pessoas, que anotam cada pergunta e resposta em uma planilha, e revisar os erros | Todos |
+
+A planilha é necessária porque o assistente não guarda as perguntas. Quem participa deve saber disso e não anotar dados pessoais. Hoje a demonstração roda só no computador de quem apresenta, sem login.
 
 **Seguimos em frente se** pelo menos 90% das respostas estiverem certas, nenhuma resposta errada tratar de prazo ou pagamento e as perguntas repetidas caírem [meta]%.
 
