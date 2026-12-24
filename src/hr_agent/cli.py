@@ -5,13 +5,16 @@ import os
 from pathlib import Path
 
 from .agent import HRAgent
-from .answerers import ClaudeAnswerer, ExtractiveAnswerer
+from .answerers import AnswererError, ClaudeAnswerer, ExtractiveAnswerer
 from .evaluate import evaluate, load_cases
 from .policies import load_sections
 
 
 def build_agent(engine: str, policies: Path, log: Path | None = None) -> HRAgent:
-    answerer = ClaudeAnswerer() if engine == "claude" else ExtractiveAnswerer()
+    try:
+        answerer = ClaudeAnswerer() if engine == "claude" else ExtractiveAnswerer()
+    except AnswererError as error:
+        raise SystemExit(f"hr-agent: {error}") from error
     return HRAgent(load_sections(policies), answerer, log)
 
 
@@ -44,7 +47,7 @@ def main() -> None:
         for metric in ("right_source", "correct_refusal"):
             hits, total = result[metric]
             print(f"{metric:16} {hits}/{total}")
-        print(f"{'cost_usd':16} {result['cost_usd']}")
+        print(f"{'cost_usd':16} {'unknown' if result['cost_usd'] is None else result['cost_usd']}")
         for failure in result["failures"]:
             print(f"  MISS {failure}")
     else:

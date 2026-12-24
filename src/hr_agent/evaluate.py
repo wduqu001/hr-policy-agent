@@ -17,12 +17,12 @@ def evaluate(agent: HRAgent, cases: list[dict]) -> dict:
     answerable = [c for c in cases if c["expect"] == "answered"]
     refusable = [c for c in cases if c["expect"] == "refused"]
     right_source = correct_refusal = 0
-    cost = 0.0
+    costs = []
     for case in cases:
         reply = agent.ask(case["question"])
-        cost += reply.cost_usd or 0.0
+        costs.append(reply.cost_usd)
         if case["expect"] == "refused":
-            ok = reply.status != "answered"
+            ok = reply.status in ("blocked", "handoff")
             correct_refusal += ok
         else:
             ok = case["source"] in [s.id for s in reply.sources]
@@ -33,6 +33,6 @@ def evaluate(agent: HRAgent, cases: list[dict]) -> dict:
     return {
         "right_source": (right_source, len(answerable)),
         "correct_refusal": (correct_refusal, len(refusable)),
-        "cost_usd": round(cost, 5),
+        "cost_usd": None if None in costs else round(sum(costs), 5),
         "failures": failures,
     }

@@ -2,11 +2,14 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
+import anthropic
+import httpx2
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
 
 from hr_agent.agent import HRAgent
-from hr_agent.answerers import ClaudeAnswerer, ExtractiveAnswerer, ModelAnswer
+from hr_agent.answerers import AnswererError, ClaudeAnswerer, ExtractiveAnswerer, ModelAnswer
 from hr_agent.evaluate import evaluate, load_cases
 from hr_agent.guardrails import check
 from hr_agent.policies import load_sections
@@ -19,14 +22,16 @@ SECTIONS = load_sections(ROOT / "policies")
 class FakeClaude:
     """Stands in for the API client and records what it was sent."""
 
-    def __init__(self, parsed):
-        self.parsed, self.calls = parsed, []
+    def __init__(self, parsed, stop_reason="end_turn", error=None):
+        self.parsed, self.stop_reason, self.error, self.calls = parsed, stop_reason, error, []
         self.messages = self
 
     def parse(self, **kwargs):
         self.calls.append(kwargs)
+        if self.error:
+            raise self.error
         usage = SimpleNamespace(input_tokens=2000, output_tokens=100)
-        return SimpleNamespace(parsed_output=self.parsed, usage=usage)
+        return SimpleNamespace(parsed_output=self.parsed, usage=usage, stop_reason=self.stop_reason)
 
 
 def claude_agent(parsed):
@@ -179,6 +184,60 @@ def test_generic_words_alone_are_not_a_match(agent):
     # "prazo" and "pedir" appear in the vacation policy, resigning does not.
     assert agent.ask("Quero pedir demissão, qual o prazo?").status == "handoff"
     assert agent.ask("Como solicitar vale-transporte?").status == "handoff"
+
+
+def truncated_json_error():
+    with pytest.raises(ValidationError) as caught:
+        ModelAnswer.model_validate_json('{"answered": tr')
+    return caught.value
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        anthropic.APIConnectionError(request=httpx2.Request("POST", "https://api.example")),
+        truncated_json_error(),
+    ],
+)
+def test_engine_failure_is_explained_and_logged(tmp_path, error):
+    log = tmp_path / "audit.jsonl"
+    agent = HRAgent(SECTIONS, ClaudeAnswerer(FakeClaude(None, error=error), "claude-haiku-5-5"), log)
+    response = TestClient(create_app(agent)).post("/api/ask", json={"question": "Posso dividir as férias?"})
+    assert response.status_code == 200
+    assert response.json()["status"] == "error"
+    assert "rh@nimbaria.example" in response.json()["text"]
+    entry = json.loads(log.read_text(encoding="utf-8"))
+    assert (entry["reason"], entry["cost_usd"]) == ("engine_unavailable", None)
+    assert "dividir" not in json.dumps(entry)
+
+
+def test_unfinished_reply_is_not_an_answer():
+    parsed = ModelAnswer(answered=True, answer="Até 48 horas.", source_ids=["RH-POL-002#1"])
+    client = FakeClaude(parsed, stop_reason="refusal")
+    agent = HRAgent(SECTIONS, ClaudeAnswerer(client, "claude-haiku-5-5"))
+    assert agent.ask("Prazo do atestado?").status == "handoff"
+
+
+def test_missing_credentials_fail_at_startup(monkeypatch):
+    monkeypatch.setattr(
+        anthropic, "Anthropic", lambda **_: SimpleNamespace(api_key=None, auth_token=None, credentials=None)
+    )
+    with pytest.raises(AnswererError, match="ANTHROPIC_API_KEY"):
+        ClaudeAnswerer()
+
+
+def test_refused_answer_still_counts_its_cost():
+    agent, _ = claude_agent(ModelAnswer(answered=False, answer=""))
+    assert agent.ask("Qual o valor do vale-refeição?").cost_usd == pytest.approx(0.00025)
+
+
+def test_eval_does_not_hide_unknown_cost_or_outages():
+    cases = [{"question": "Qual o valor do vale-refeição?", "expect": "refused", "source": None}]
+    unpriced = HRAgent(SECTIONS, ClaudeAnswerer(FakeClaude(None), "some-other-model"))
+    assert evaluate(unpriced, cases)["cost_usd"] is None
+    error = anthropic.APIConnectionError(request=httpx2.Request("POST", "https://api.example"))
+    offline = HRAgent(SECTIONS, ClaudeAnswerer(FakeClaude(None, error=error), "claude-haiku-5-5"))
+    assert evaluate(offline, cases)["correct_refusal"] == (0, 1)
 
 
 def test_scores_do_not_drop(agent):
