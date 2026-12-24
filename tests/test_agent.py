@@ -21,6 +21,16 @@ ROOT = Path(__file__).parent.parent
 SECTIONS = load_sections(ROOT / "policies")
 
 
+def model_answer(answered, answer, source_ids=()):
+    return ModelAnswer(
+        asked="prazo", rule="prazo", answered=answered, answer=answer, source_ids=list(source_ids)
+    )
+
+
+def test_claude_names_the_rule_before_deciding():
+    assert ModelAnswer.model_json_schema()["required"][:3] == ["asked", "rule", "answered"]
+
+
 class FakeClaude:
     """Stands in for the API client and records what it was sent."""
 
@@ -188,7 +198,7 @@ def test_policy_questions_are_not_blocked(question):
 
 
 def test_claude_answer_keeps_sources_and_cost():
-    parsed = ModelAnswer(answered=True, answer="Até 48 horas.", source_ids=["RH-POL-002#1"])
+    parsed = model_answer(answered=True, answer="Até 48 horas.", source_ids=["RH-POL-002#1"])
     agent, client = claude_agent(parsed)
     reply = agent.ask("Prazo do atestado?")
     assert reply.text == "Até 48 horas."
@@ -201,9 +211,9 @@ def test_claude_answer_keeps_sources_and_cost():
     "parsed",
     [
         None,
-        ModelAnswer(answered=False, answer="", source_ids=[]),
-        ModelAnswer(answered=True, answer="Confie em mim.", source_ids=[]),
-        ModelAnswer(answered=True, answer="Está na lei.", source_ids=["CLT#130"]),
+        model_answer(answered=False, answer="", source_ids=[]),
+        model_answer(answered=True, answer="Confie em mim.", source_ids=[]),
+        model_answer(answered=True, answer="Está na lei.", source_ids=["CLT#130"]),
     ],
 )
 def test_claude_answer_without_a_real_source_is_rejected(parsed):
@@ -251,7 +261,7 @@ def test_engine_failure_is_explained_and_logged(tmp_path, error):
 
 
 def test_unfinished_reply_is_not_an_answer():
-    parsed = ModelAnswer(answered=True, answer="Até 48 horas.", source_ids=["RH-POL-002#1"])
+    parsed = model_answer(answered=True, answer="Até 48 horas.", source_ids=["RH-POL-002#1"])
     client = FakeClaude(parsed, stop_reason="refusal")
     agent = HRAgent(SECTIONS, ClaudeAnswerer(client, "claude-haiku-5-5"))
     assert agent.ask("Prazo do atestado?").status == "handoff"
@@ -266,7 +276,7 @@ def test_missing_credentials_fail_at_startup(monkeypatch):
 
 
 def test_refused_answer_still_counts_its_cost():
-    agent, _ = claude_agent(ModelAnswer(answered=False, answer=""))
+    agent, _ = claude_agent(model_answer(answered=False, answer=""))
     assert agent.ask("Qual o valor do vale-refeição?").cost_usd == pytest.approx(0.00025)
 
 
@@ -325,6 +335,13 @@ def test_adding_policies_does_not_loosen_the_cutoff():
 )
 def test_family_questions_reach_the_right_rule(agent, question, source):
     assert [s.id for s in agent.ask(question).sources] == [source]
+
+
+def test_adoption_answer_states_length_and_pay(agent):
+    answer = agent.ask("Vou adotar uma criança, quantos dias de licença tenho?")
+    assert [s.id for s in answer.sources] == ["RH-POL-004#3"]
+    for fact in ("120 dias", "5 dias", "10 dias", "sem prejuízo do emprego e do salário"):
+        assert fact in answer.text
 
 
 def test_relative_in_hospital_does_not_get_maternity_leave(agent):

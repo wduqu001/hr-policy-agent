@@ -86,3 +86,5 @@
 {"split": "dev", "question": "Sou gestante, tenho direito a licença?", "expect": "answered", "source": "RH-POL-004#1"}
 {"split": "dev", "question": "Vou adotar uma criança, tenho licença?", "expect": "answered", "source": "RH-POL-004#3"}
 {"split": "dev", "question": "Com quanto tempo preciso avisar da licença-paternidade?", "expect": "answered", "source": "RH-POL-004#4"}
+{"split": "dev", "question": "Vou adotar uma criança, quantos dias de licença tenho?", "expect": "answered", "source": "RH-POL-004#3"}
+{"split": "dev", "question": "Preciso avisar antes da licença-paternidade por adoção?", "expect": "answered", "source": "RH-POL-004#4"}
