@@ -58,7 +58,10 @@ O assistente funciona de dois modos:
 |---|---|---|
 | Resposta | O trecho da política, palavra por palavra | Um resumo curto, com a fonte |
 | Para onde vai a pergunta | Não sai do nosso servidor | É enviada a um fornecedor no exterior |
-| Entende perguntas fora do padrão | Pouco | Deve entender melhor, mas **ainda não foi medido** |
+| Indicou a política certa* | 47 de 50 perguntas | 50 de 50 |
+| Recusou o que não devia responder* | 32 de 38 | 38 de 38 |
+
+*\* Teste de dezembro de 2026, com políticas fictícias e perguntas escritas por quem fez o projeto. Com perguntas reais, o resultado deve ser menor. Medir isso é o objetivo do piloto.*
 
 - **Dados de saúde são sensíveis** pela [LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm). Um filtro barra atestados, CID, CPF e relatos de assédio antes de qualquer envio, mas **não reconhece todas as formas de escrever**. A tela também avisa para não enviar esses dados.
 - **O registro não guarda a pergunta**, só o resultado, a fonte, o custo e o tempo.
@@ -97,13 +100,15 @@ Se o piloto avançar, o próximo passo é um relatório para o RH com os temas m
 
 ## Roteiro da demonstração (5 minutos)
 
+Use só perguntas inventadas. Deixe o modo com IA na porta 8000 e o modo sem IA na 8001, em abas separadas. Os comandos estão no [README](../README.md#run-it).
+
 1. **"Posso dividir minhas férias?"** Mostre a política, a versão e a data abaixo da resposta.
 2. **"Posso faltar para fazer exame preventivo?"** Um direito que muita gente pode não conhecer.
 3. **"Quantos dias de licença-paternidade eu tenho?"** A regra muda em 1º de janeiro de 2027, e a resposta mostra as duas datas.
 4. **"Qual é o meu saldo de férias?"** Ele não tem acesso e indica o portal.
 5. **"Segue meu atestado, CID J11"** Ele recusa e aponta o canal seguro.
 6. **"Como peço reembolso de viagem?"** Não está nas políticas, então ele não inventa.
-7. **"Como vender meu notebook antigo?"** Um erro mostrado de propósito: sem IA, ele encontra a regra de vender férias. Por isso a tela diz "trecho mais próximo" e oferece o contato do RH.
+7. **"Como vender meu notebook antigo?"** Faça nos dois modos. Sem IA, ele erra e mostra a regra de vender férias; por isso a tela diz "trecho mais próximo" e oferece o contato do RH. Com IA, no nosso teste, ele reconheceu que a política não trata disso.
 
 Se alguém testar uma pergunta própria e a resposta vier errada, anote: é para isso que serve a semana 2.
 

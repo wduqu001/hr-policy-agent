@@ -2,7 +2,7 @@
 
 Employees ask HR questions in Portuguese. The assistant answers from the company's own policies, shows the policy, version and date, and sends the person to HR when the policies don't have the answer.
 
-On 20 test questions, the free offline engine found the right policy for **14 of 16** and refused **4 of 4** it should not answer. The two misses were handoffs to HR, not wrong answers. [Where it still fails](#results) is below.
+On 88 labelled questions, the `claude` engine cited the right policy for **50 of 50** and refused **38 of 38** it should not answer. The free offline engine got 47 of 50 and 32 of 38. [How to read those numbers](#results) is below.
 
 ![The assistant answering whether an employee can miss work for a preventive exam, with the policy, version and date under the answer](docs/demo.png)
 
@@ -52,19 +52,19 @@ flowchart LR
 
 ## Results
 
-88 labelled questions. `extractive` engine:
+88 labelled questions, December 2026:
 
-| | Right source | Correct refusal |
-|---|---|---|
-| `dev`, used for tuning | 33/34 | 18/20 |
-| `test`, not used for tuning* | **14/16** | **4/4** |
-| `fresh`, off-topic only, not used for tuning | | 10/14 |
+| | `extractive`: right source | `extractive`: correct refusal | `claude`: right source | `claude`: correct refusal |
+|---|---|---|---|---|
+| `dev`, used for tuning the search | 33/34 | 18/20 | 34/34 | 20/20 |
+| `test`, not used for tuning* | **14/16** | **4/4** | **16/16** | **4/4** |
+| `fresh`, off-topic only, not used for tuning | | 10/14 | | 14/14 |
 
 *\* Two exceptions. `test` scores were used to reject an earlier version of the topic-word rule that refused too much. The maternity leave question moved from "should refuse" to "should answer" when a leave policy was added.*
 
-The 4 `fresh` misses were written to break the topic-word rule, by reusing a policy word for something else. "Como vender meu notebook antigo?" (selling an old laptop) returns the rule for selling vacation days. That is why the page presents an offline answer as the closest passage it found, with a way to reach HR.
+The 4 offline `fresh` misses were written to break the topic-word rule, by reusing a policy word for something else. "Como vender meu notebook antigo?" (selling an old laptop) returns the rule for selling vacation days. That is why the page presents an offline answer as the closest passage it found, with a way to reach HR. Claude refused all four.
 
-Keyword search can't tell those apart, which is the case for the `claude` engine. That engine is covered by unit tests with a fake client. **It has not been scored on these questions yet**, so there is no accuracy claim for it here.
+The `claude` numbers come from a single run with Claude Haiku 5.5, and 5 of its 38 refusals were made by the guardrails before any model call. The scores only check the cited section, so the 50 answers were also compared with the policy text, though not yet by anyone from HR. No deadline, number of days or payment rule was wrong, but several answers added facts nobody asked for, and a few assumed something about the person. The instructions were tightened afterwards, and **the run has not been repeated since**.
 
 The questions, the word list and the policies share an author, so expect lower scores with real employees. A pilot should start by collecting their actual questions.
 
@@ -83,9 +83,10 @@ uv run pytest
 With Claude:
 
 ```bash
-export ANTHROPIC_API_KEY=...
-uv run hr-agent --engine claude eval --save logs/answers.csv   # paid: 88 questions at most
-uv run hr-agent --engine claude serve
+# create a .env file with ANTHROPIC_API_KEY=... (Git ignores it)
+uv run --env-file .env hr-agent --engine claude eval --save logs/answers.csv   # paid: 88 questions at most
+uv run --env-file .env hr-agent --engine claude serve      # port 8000
+uv run hr-agent serve --port 8001                          # offline, side by side
 ```
 
 The scores only check which section was cited. Read the answers in the saved file, deadlines and payments first, before trusting them.
