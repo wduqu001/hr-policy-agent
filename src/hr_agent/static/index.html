@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assistente de RH · Nimbária (empresa fictícia)</title>
+<style>
+:root{--ink:#17322e;--muted:#56706a;--line:#cbd9d4;--page:#eef4f1;--card:#fff;--accent:#0b6b57;--warn:#8a4b08;--warnbg:#fdf1df}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:32px 20px 48px}
+h1{font-size:28px;line-height:1.2;margin:0 0 6px}
+.lead{margin:0 0 20px;color:var(--muted)}
+form{display:flex;gap:8px;position:sticky;top:0;background:var(--page);padding:10px 0;z-index:1}
+input{flex:1;min-width:0;font:inherit;color:inherit;padding:12px 14px;border:1px solid #8aa39b;border-radius:8px;background:var(--card)}
+button{font:inherit;cursor:pointer}
+form button{border:0;border-radius:8px;padding:12px 20px;background:var(--accent);color:#fff;font-weight:600}
+form button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid #58b8a1;outline-offset:2px}
+#ideas{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 24px}
+#ideas button{background:none;border:1px solid var(--line);border-radius:8px;padding:7px 12px;color:var(--accent);font-size:15px;text-align:left}
+#ideas button:hover{background:var(--card)}
+article{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:14px}
+article h2{font-size:17px;margin:0 0 8px}
+article p{margin:0}
+article.away{background:var(--warnbg);border-color:#eccf9f}
+article.away .tag{color:var(--warn)}
+.tag{font-size:14px;font-weight:600;color:var(--accent);margin-bottom:4px!important}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:15px}
+summary{cursor:pointer;color:var(--accent)}
+details p{margin-top:6px;color:var(--muted)}
+footer{margin-top:28px;font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<h1>Dúvidas de RH</h1>
+<p class="lead">Respostas tiradas das políticas em vigor, sempre com a fonte. Não envie atestados nem dados pessoais.</p>
+<form id="form">
+<input id="question" aria-label="Sua pergunta" placeholder="Ex.: posso dividir minhas férias?" minlength="3" maxlength="500" required autocomplete="off">
+<button id="send">Perguntar</button>
+</form>
+<div id="ideas"></div>
+<section id="answers" aria-live="polite"></section>
+<footer>Demonstração. A Nimbária e suas políticas são fictícias. Vale sempre o documento oficial.</footer>
+</main>
+<script>
+const ideas = ["Posso dividir minhas férias?", "Qual o prazo para entregar o atestado?", "Declaração de horas abona o dia todo?", "Esqueci de bater o ponto, e agora?", "Qual é o meu saldo de férias?"];
+const $ = id => document.getElementById(id);
+const add = (parent, tag, text, cls) => {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (cls) node.className = cls;
+  parent.append(node);
+  return node;
+};
+function show(question, reply) {
+  const card = document.createElement("article");
+  const answered = reply.status === "answered";
+  if (!answered) card.className = "away";
+  add(card, "h2", question);
+  if (!answered) add(card, "p", "Melhor falar com o canal certo", "tag");
+  add(card, "p", reply.text);
+  for (const s of reply.sources || []) {
+    const box = add(card, "details");
+    add(box, "summary", "Fonte: " + s.citation);
+    add(box, "p", s.text);
+    add(box, "p", "Em vigor desde " + s.effective.split("-").reverse().join("/"));
+  }
+  $("answers").prepend(card);
+}
+async function ask(question) {
+  $("send").disabled = true;
+  try {
+    const r = await fetch("/api/ask", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({question})});
+    if (!r.ok) throw new Error(r.status);
+    show(question, await r.json());
+    $("question").value = "";
+  } catch {
+    show(question, {status: "error", text: "Não consegui responder agora. Tente de novo em instantes."});
+  }
+  $("send").disabled = false;
+}
+$("form").onsubmit = e => { e.preventDefault(); ask($("question").value.trim()); };
+for (const text of ideas) add($("ideas"), "button", text).onclick = () => ask(text);
+</script>
+</body>
+</html>
