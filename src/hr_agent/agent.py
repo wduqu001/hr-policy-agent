@@ -5,14 +5,18 @@ import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from .answerers import Answerer
+from .answerers import Answerer, AnswererError
 from .guardrails import check
 from .policies import Section
 from .search import Index
 
-MIN_SCORE = 3.0
+MIN_SCORE = 1.14  # just over one rare word in common
 HANDOFF = (
     "Não encontrei essa resposta nas políticas vigentes. Para não arriscar uma informação errada, "
+    "fale com o RH: rh@nimbaria.example."
+)
+UNAVAILABLE = (
+    "Não consegui consultar as políticas agora. Tente de novo em instantes ou "
     "fale com o RH: rh@nimbaria.example."
 )
 
@@ -27,11 +31,11 @@ class Source:
 
 @dataclass(frozen=True)
 class Reply:
-    status: str  # answered | blocked | handoff
+    status: str  # answered | blocked | handoff | error
     text: str
     reason: str | None = None
     sources: list[Source] = field(default_factory=list)
-    cost_usd: float | None = 0.0
+    cost_usd: float | None = 0.0  # None: unknown
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -67,9 +71,12 @@ class HRAgent:
             found = [s for s, score in self.index.search(question) if score >= self.min_score]
         if not found:
             return Reply("handoff", HANDOFF, "no_policy_found")
-        draft = self.answerer.answer(question, found)
-        if draft is None:
-            return Reply("handoff", HANDOFF, "not_supported_by_policy")
+        try:
+            draft = self.answerer.answer(question, found)
+        except AnswererError as error:
+            return Reply("error", UNAVAILABLE, f"engine_unavailable: {error}", cost_usd=None)
+        if not draft.source_ids:
+            return Reply("handoff", HANDOFF, "not_supported_by_policy", cost_usd=draft.cost_usd)
         by_id = {s.id: s for s in found}
         sources = [
             Source(s.id, s.citation, s.effective, s.text)

@@ -5,13 +5,16 @@ import os
 from pathlib import Path
 
 from .agent import HRAgent
-from .answerers import ClaudeAnswerer, ExtractiveAnswerer
-from .evaluate import evaluate, load_cases
+from .answerers import AnswererError, ClaudeAnswerer, ExtractiveAnswerer
+from .evaluate import evaluate, load_cases, save_answers
 from .policies import load_sections
 
 
 def build_agent(engine: str, policies: Path, log: Path | None = None) -> HRAgent:
-    answerer = ClaudeAnswerer() if engine == "claude" else ExtractiveAnswerer()
+    try:
+        answerer = ClaudeAnswerer() if engine == "claude" else ExtractiveAnswerer()
+    except AnswererError as error:
+        raise SystemExit(f"hr-agent: {error}") from error
     return HRAgent(load_sections(policies), answerer, log)
 
 
@@ -27,8 +30,9 @@ def main() -> None:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("ask").add_argument("question")
     evaluation = commands.add_parser("eval")
-    evaluation.add_argument("--split", choices=["dev", "test"])
+    evaluation.add_argument("--split", choices=["dev", "test", "fresh"])
     evaluation.add_argument("--cases", type=Path, default=Path("evals/questions.jsonl"))
+    evaluation.add_argument("--save", type=Path, help="write every answer to this CSV file for review")
     serve = commands.add_parser("serve")
     serve.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
@@ -44,9 +48,12 @@ def main() -> None:
         for metric in ("right_source", "correct_refusal"):
             hits, total = result[metric]
             print(f"{metric:16} {hits}/{total}")
-        print(f"{'cost_usd':16} {result['cost_usd']}")
+        print(f"{'cost_usd':16} {'unknown' if result['cost_usd'] is None else result['cost_usd']}")
         for failure in result["failures"]:
             print(f"  MISS {failure}")
+        if args.save:
+            save_answers(result["rows"], args.save)
+            print(f"answers saved to {args.save}")
     else:
         import uvicorn
 

@@ -26,6 +26,9 @@ article p{margin:0}
 article.away{background:var(--warnbg);border-color:#eccf9f}
 article.away .tag{color:var(--warn)}
 .tag{font-size:14px;font-weight:600;color:var(--accent);margin-bottom:4px!important}
+article.error .tag{color:var(--muted)}
+.source{margin-top:12px!important;border-top:1px solid var(--line);padding-top:10px;font-size:15px;color:var(--accent)}
+.other{margin-top:6px!important;font-size:15px;color:var(--muted)}
 details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:15px}
 summary{cursor:pointer;color:var(--accent)}
 details p{margin-top:6px;color:var(--muted)}
@@ -45,7 +48,9 @@ footer{margin-top:28px;font-size:14px;color:var(--muted)}
 <footer>Demonstração. A Nimbária e suas políticas são fictícias. Vale sempre o documento oficial.</footer>
 </main>
 <script>
-const ideas = ["Posso dividir minhas férias?", "Qual o prazo para entregar o atestado?", "Declaração de horas abona o dia todo?", "Esqueci de bater o ponto, e agora?", "Qual é o meu saldo de férias?"];
+const ideas = ["Posso dividir minhas férias?", "Qual o prazo para entregar o atestado?", "Posso faltar para fazer exame preventivo?", "Esqueci de bater o ponto, e agora?", "Qual é o meu saldo de férias?"];
+const HR = "rh@nimbaria.example";
+const LABELS = {error: "Assistente fora do ar", invalid: "Pergunta muito curta ou longa"};
 const $ = id => document.getElementById(id);
 const add = (parent, tag, text, cls) => {
   const node = document.createElement(tag);
@@ -57,29 +62,39 @@ const add = (parent, tag, text, cls) => {
 function show(question, reply) {
   const card = document.createElement("article");
   const answered = reply.status === "answered";
-  if (!answered) card.className = "away";
+  if (!answered) card.className = LABELS[reply.status] ? "error" : "away";
   add(card, "h2", question);
-  if (!answered) add(card, "p", "Melhor falar com o canal certo", "tag");
+  if (!answered) add(card, "p", LABELS[reply.status] || "Melhor falar com o canal certo", "tag");
+  const verbatim = answered && reply.sources.some(s => s.text === reply.text);
+  if (verbatim) add(card, "p", "Trecho mais próximo que encontrei", "tag");
   add(card, "p", reply.text);
   for (const s of reply.sources || []) {
+    const since = "Em vigor desde " + s.effective.split("-").reverse().join("/");
+    if (s.text === reply.text) {
+      add(card, "p", "Texto da política " + s.citation + ". " + since + ".", "source");
+      continue;
+    }
     const box = add(card, "details");
     add(box, "summary", "Fonte: " + s.citation);
     add(box, "p", s.text);
-    add(box, "p", "Em vigor desde " + s.effective.split("-").reverse().join("/"));
+    add(box, "p", since);
   }
+  if (answered) add(card, "p", "Não era isso? Fale com o RH: " + HR, "other");
   $("answers").prepend(card);
 }
 async function ask(question) {
   $("send").disabled = true;
   try {
     const r = await fetch("/api/ask", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({question})});
+    if (r.status === 422) return show(question, {status: "invalid", text: "Escreva uma pergunta de 3 a 500 letras."});
     if (!r.ok) throw new Error(r.status);
     show(question, await r.json());
     $("question").value = "";
   } catch {
-    show(question, {status: "error", text: "Não consegui responder agora. Tente de novo em instantes."});
+    show(question, {status: "error", text: "Não consegui responder agora. Tente de novo em instantes ou fale com o RH: " + HR});
+  } finally {
+    $("send").disabled = false;
   }
-  $("send").disabled = false;
 }
 $("form").onsubmit = e => { e.preventDefault(); ask($("question").value.trim()); };
 for (const text of ideas) add($("ideas"), "button", text).onclick = () => ask(text);

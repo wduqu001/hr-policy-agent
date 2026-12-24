@@ -1,8 +1,8 @@
 ---
 code: RH-POL-002
 title: Política de Ausências e Atestados
-version: 2.1
-effective: 2026-03-15
+version: 2.2
+effective: 2026-04-06
 status: vigente
 ---
 ## Prazo para entregar atestado
@@ -24,4 +24,10 @@ Se o afastamento passar de 15 dias, o RH orienta o encaminhamento ao INSS. O sal
 O colaborador pode se ausentar 1 dia por ano para acompanhar filho de até 6 anos em consulta médica. Outros casos de acompanhamento são combinados com o gestor e compensados no banco de horas.
 
 ## Ausências legais (casamento, luto, doação de sangue)
-São abonados 3 dias consecutivos por casamento, 2 dias consecutivos por falecimento de cônjuge, pais, filhos ou irmãos e 1 dia por ano para doação de sangue. O comprovante é enviado pelo Portal do Colaborador.
+São abonados 3 dias consecutivos por casamento, 2 dias consecutivos por falecimento de cônjuge, ascendentes (pais, avós), descendentes (filhos, netos), irmãos ou dependentes declarados na carteira de trabalho, e 1 dia por ano para doação de sangue. O comprovante é enviado pelo Portal do Colaborador.
+
+## Exames preventivos de câncer e HPV
+O colaborador pode se ausentar até 3 dias a cada 12 meses de trabalho para fazer exames preventivos de câncer, inclusive os de HPV, sem desconto no salário. O comprovante de realização é enviado pela área "Documentos de Saúde" do Portal do Colaborador.
+
+## Acompanhar esposa ou companheira na gravidez (pré-natal)
+O colaborador pode se ausentar pelo tempo necessário para acompanhar a esposa ou companheira em até 6 consultas médicas ou exames complementares durante a gravidez, sem desconto no salário. Se a gravidez é sua, fale com o RH sobre as suas consultas.
