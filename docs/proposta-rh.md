@@ -59,9 +59,9 @@ O assistente funciona de dois modos:
 | Resposta | O trecho da política, palavra por palavra | Um resumo curto, com a fonte |
 | Para onde vai a pergunta | Não sai do nosso servidor | É enviada a um fornecedor no exterior |
 | Indicou a política certa* | 47 de 50 perguntas | 50 de 50 |
-| Recusou o que não devia responder* | 32 de 38 | 37 de 38 |
+| Recusou o que não devia responder* | 32 de 38 | 38 de 38 |
 
-*\* Teste de dezembro de 2026 (com IA, o menor resultado de dois testes; as instruções foram ajustadas depois e ainda não foram medidas), com políticas fictícias e perguntas escritas por quem fez o projeto. Com perguntas reais, o resultado deve ser menor. Medir isso é o objetivo do piloto.*
+*\* Teste de dezembro de 2026 (com IA, o mesmo resultado em três testes seguidos), com políticas fictícias e perguntas escritas por quem fez o projeto. A nota só confere a política indicada: das 150 respostas com IA, 3 tinham problemas no texto. Com perguntas reais, o resultado deve ser menor. Medir isso é o objetivo do piloto.*
 
 - **Dados de saúde são sensíveis** pela [LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm). Um filtro barra atestados, CID, CPF e relatos de assédio antes de qualquer envio, mas **não reconhece todas as formas de escrever**. A tela também avisa para não enviar esses dados.
 - **O registro não guarda a pergunta**, só o resultado, a fonte, o custo e o tempo.
