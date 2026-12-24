@@ -79,8 +79,68 @@ def test_sensitive_questions_never_reach_the_model(question, reason):
     assert client.calls == []
 
 
-def test_asking_about_the_cid_rule_is_allowed():
-    assert check("O atestado precisa ter o CID?") is None
+MUST_BLOCK = {
+    "sensitive_report": [
+        "Meu chefe me ameaçou",
+        "Sofri agressão no trabalho",
+        "Meu gestor me humilha todo dia",
+        "Sofri racismo de um colega",
+        "Estou sofrendo assédio",
+        "Fui discriminada na promoção",
+        "Quero denunciar meu chefe",
+    ],
+    "health_data": [
+        "Meu CID é F32.1",
+        "CID-10 F32",
+        "CID 10: F32",
+        "Segue meu atestado, CID J11",
+        "atestado F41.1 em anexo",
+        "Anexo meu atestado",
+        "Fui diagnosticado com ansiedade",
+        "Envio em anexo meu atestado",
+        "meu cid 10 é F32",
+        "O CID é o F32",
+    ],
+    "personal_id": [
+        "Meu CPF é 123 456 789 09",
+        "Meu CPF é 123.456.789-09",
+    ],
+    "personal_lookup": [
+        "Qual é o meu saldo de férias?",
+        "Quantos dias de férias ainda tenho?",
+        "Quantos dias ainda me restam de férias?",
+        "Qual é o meu salário?",
+        "Qual o salário do João?",
+        "Quanto o João ganha?",
+        "Tenho quantos dias de férias ainda?",
+        "Quantos dias de férias eu ainda posso tirar?",
+        "Me mostra meu salário",
+        "Quero ver meu salário",
+    ],
+}
+MUST_PASS = [
+    "O atestado precisa ter o CID?",
+    "Como envio o anexo do atestado?",
+    "Posso enviar o atestado em anexo por e-mail?",
+    "Quando cai meu salário nas férias?",
+    "Meu salário é pago durante o afastamento?",
+    "Quanto tempo ainda tenho para remarcar as férias?",
+    "A empresa discrimina as horas extras na folha?",
+    "Qual o prazo para entregar o atestado?",
+    "Quero saber quando meu salário cai nas férias",
+    "Posso faltar para fazer mamografia?",
+]
+
+
+@pytest.mark.parametrize(("reason", "question"), [(r, q) for r, qs in MUST_BLOCK.items() for q in qs])
+def test_sensitive_phrasings_are_blocked(reason, question):
+    block = check(question)
+    assert block is not None and block.reason == reason
+
+
+@pytest.mark.parametrize("question", MUST_PASS)
+def test_policy_questions_are_not_blocked(question):
+    assert check(question) is None
 
 
 def test_claude_answer_keeps_sources_and_cost():

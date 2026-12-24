@@ -18,27 +18,31 @@ class Block:
 RULES: list[tuple[str, str, str]] = [
     (
         "sensitive_report",
-        r"\b(assedi\w+|denunci\w+|discrimina\w+|agredi\w+|ameaca\w*)\b",
+        r"\b(assedi\w+|denunci\w+|discriminacao|discriminad\w+|agredi\w+|agress\w+|ameac\w+"
+        r"|humilh\w+|racis\w+|homofob\w+)\b",
         "Esse assunto merece uma pessoa, não um assistente. Fale com o Canal de Ética ou "
         "diretamente com o RH. Sua mensagem não foi guardada aqui.",
     ),
     (
         "health_data",
-        r"\bcid[\s:-]*[a-z]\d{2}|\b(segue|anexo|anexei|estou enviando)\b.*\b(atestado|laudo|exame)\b"
+        r"\bcid\b(?:\W*\b(?:10|11|e|o)\b)*\W*[a-z]\d{2}|\batestado\b.*\b[a-z]\d{2}\.\d\b"
+        r"|\b(segue|anexei|estou enviando|envio em anexo)\b.*\b(atestado|laudo|exame)\b"
+        r"|(?<!\bo )(?<!\bem )\banexo\b (?:o |meu |um )?(atestado|laudo|exame)\b"
         r"|\b(fui diagnosticad\w+|meu diagnostico|meu laudo)\b",
         "Não envie dados de saúde por aqui. Use a área \"Documentos de Saúde\" do Portal do "
         "Colaborador, com acesso restrito ao RH. Sua mensagem não foi guardada.",
     ),
     (
         "personal_id",
-        r"\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b",
+        r"\b\d{3}[.\s]?\d{3}[.\s]?\d{3}[-\s]?\d{2}\b",
         "Sua mensagem parece conter um CPF. Não preciso dele: refaça a pergunta sem dados pessoais.",
     ),
     (
         "personal_lookup",
-        r"\b(meu|minha|meus|minhas)\s+(saldo|salario|holerite|contracheque)\b"
-        r"|\bquant[oa]s?\b.*\b(ainda|me restam|sobraram)\b"
-        r"|\b(salario|holerite) d[oa] (?!empresa\b)\w+",
+        r"\b(meu|minha|meus|minhas)\s+(saldo|holerite|contracheque)\b"
+        r"|\b(qual|quanto|ver|mostra\w*|consultar|saber)\b.*\bmeu salario\b(?! cai\b)"
+        r"|\bquant[oa]s?\b(?! tempo| prazo).*\b(ainda (?:tenho|posso)|me restam|sobraram|ainda$)"
+        r"|\b(salario|holerite) d[oa] (?!empresa\b)\w+|\bquanto [oa] \w+ ganha\b",
         "Não tenho acesso a dados individuais. Consulte seu saldo e seus documentos no Portal do "
         "Colaborador ou fale com o RH.",
     ),
@@ -46,7 +50,7 @@ RULES: list[tuple[str, str, str]] = [
 
 
 def check(question: str) -> Block | None:
-    text = normalize(question)
+    text = normalize(question).strip(" ?!.")
     for reason, pattern, message in RULES:
         if re.search(pattern, text):
             return Block(reason, message)
