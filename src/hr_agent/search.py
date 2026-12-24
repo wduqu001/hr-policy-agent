@@ -27,7 +27,7 @@ SYNONYMS = {
     "faleceu": "luto", "morreu": "luto", "falecimento": "luto", "mudar": "remarcar",
     "adiar": "remarcar", "marcar": "solicitar", "pedir": "solicitar", "mandar": "enviar",
     "timesheet": "folha", "mamografia": "preventivos",
-    "papanicolau": "preventivos", "prostata": "preventivos", "mama": "preventivos",
+    "papanicolau": "preventivos",
     "recebo": "pagamento", "pago": "pagamento",
 }  # fmt: skip
 
@@ -45,7 +45,9 @@ def normalize(text: str) -> str:
 
 
 def tokenize(text: str, expand: bool = False) -> list[str]:
-    words = re.findall(r"[a-z0-9]+", normalize(text).replace("home office", "homeoffice"))
+    text = normalize(text).replace("home office", "homeoffice")
+    text = re.sub(r"\bexames? d[aeo] (prostata|mama|colo do utero|utero)\b", "exame preventivos", text)
+    words = re.findall(r"[a-z0-9]+", text)
     words = [w for w in words if w not in STOPWORDS]
     if expand:
         words += [SYNONYMS[w] for w in words if w in SYNONYMS]

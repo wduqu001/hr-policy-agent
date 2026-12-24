@@ -129,6 +129,9 @@ MUST_BLOCK = {
         "Me mostra meu salário",
         "Meu salário é R$ 5.000, quanto recebo nas férias?",
         "Quero ver meu salário",
+        "Mostre o meu salário",
+        "Cadê meu salário?",
+        "Quantas folgas eu ainda consigo tirar?",
     ],
 }
 MUST_PASS = [
@@ -142,6 +145,8 @@ MUST_PASS = [
     "Qual o prazo para entregar o atestado?",
     "Quero saber quando meu salário cai nas férias",
     "Posso faltar para fazer mamografia?",
+    "Meu salário cai quando se eu tirar férias em 2026?",
+    "Meu salário é pago pela CLT art. 473?",
 ]
 
 
@@ -255,9 +260,22 @@ def test_pregnant_employee_does_not_get_the_partner_rule(agent, question):
     assert agent.ask(question).status == "handoff"
 
 
-@pytest.mark.parametrize("exam", ["exame de próstata", "exame de mama", "papanicolau", "mamografia"])
+@pytest.mark.parametrize(
+    "exam", ["exame de próstata", "exame de mama", "exame do colo do útero", "papanicolau", "mamografia"]
+)
 def test_preventive_exams_reach_their_own_section(agent, exam):
     assert [s.id for s in agent.ask(f"Posso faltar para fazer {exam}?").sources] == ["RH-POL-002#8"]
+
+
+def test_surgery_is_not_a_preventive_exam(agent):
+    assert agent.ask("Posso faltar para fazer cirurgia de próstata?").status == "handoff"
+
+
+def test_partner_rule_tells_pregnant_employees_to_ask_hr(agent):
+    assert (
+        "Se a gravidez é sua, fale com o RH"
+        in agent.ask("Tenho consultas na minha gravidez, posso faltar?").text
+    )
 
 
 def test_scores_do_not_drop(agent):

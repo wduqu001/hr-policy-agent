@@ -30,4 +30,4 @@ São abonados 3 dias consecutivos por casamento, 2 dias consecutivos por falecim
 O colaborador pode se ausentar até 3 dias a cada 12 meses de trabalho para fazer exames preventivos de câncer, inclusive os de HPV, sem desconto no salário. O comprovante de realização é enviado pela área "Documentos de Saúde" do Portal do Colaborador.
 
 ## Acompanhar esposa ou companheira na gravidez (pré-natal)
-O colaborador pode se ausentar pelo tempo necessário para acompanhar a esposa ou companheira em até 6 consultas médicas ou exames complementares durante a gravidez, sem desconto no salário.
+O colaborador pode se ausentar pelo tempo necessário para acompanhar a esposa ou companheira em até 6 consultas médicas ou exames complementares durante a gravidez, sem desconto no salário. Se a gravidez é sua, fale com o RH sobre as suas consultas.

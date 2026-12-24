@@ -40,8 +40,10 @@ RULES: list[tuple[str, str, str]] = [
     (
         "personal_lookup",
         r"\b(meu|minha|meus|minhas)\s+(saldo|holerite|contracheque)\b"
-        r"|\b(qual|quanto|ver|mostra\w*|consultar|saber)\b.*\bmeu salario\b(?! cai\b)|\bmeu salario\b.*\d{3}"
-        r"|\bquant[oa]s?\b(?! tempo| prazo).*\b(ainda (?:tenho|posso)|me restam|sobraram|ainda$)"
+        r"|\b(qual|quanto|ver|mostr\w+|cade|consultar|saber)\b.*\bmeu salario\b(?! cai\b)"
+        r"|\bmeu salario (?:e|de)\b.{0,6}\d[\d.]{2,}"
+        r"|\bquant[oa]s?\b(?! tempo| prazo).*\b(ainda (?:tenho|posso|consigo|faltam)"
+        r"|me restam|sobraram|ainda$)"
         r"|\b(salario|holerite) d[oa] (?!empresa\b)\w+|\bquanto [oa] \w+ ganha\b",
         "Não tenho acesso a dados individuais. Consulte seu saldo e seus documentos no Portal do "
         "Colaborador ou fale com o RH.",
