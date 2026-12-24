@@ -17,7 +17,7 @@ STOPWORDS = set(
 GENERIC = set(
     "prazo solicitar pedir pedido direito dia dias ano mes semana hora trabalho trabalhar colaborador "
     "gestor rh portal data inicio fim limite pagar pago pagamento quem salario medico consulta politica "
-    "enviar aprovar".split()
+    "enviar aprovar licenca".split()
 )
 # Everyday words people use for terms the policies write differently.
 SYNONYMS = {
@@ -28,7 +28,7 @@ SYNONYMS = {
     "adiar": "remarcar", "marcar": "solicitar", "pedir": "solicitar", "mandar": "enviar",
     "timesheet": "folha", "mamografia": "preventivos",
     "papanicolau": "preventivos",
-    "nasceu": "nascimento", "gestante": "maternidade",
+    "nasceu": "nascimento",
     "adotei": "adotar", "recebo": "pagamento", "pago": "pagamento",
 }  # fmt: skip
 
@@ -46,9 +46,13 @@ def normalize(text: str) -> str:
 
 
 def tokenize(text: str, expand: bool = False) -> list[str]:
-    text = normalize(text).replace("home office", "homeoffice").replace("ficar em casa", "")
+    text = normalize(text).replace("home office", "homeoffice")
     text = re.sub(r"\bexames? d[aeo] (prostata|mama|colo do utero|utero)\b", "exame preventivos", text)
     text = re.sub(r"\bser pai\b", "paternidade", text)
+    text = re.sub(r"\b(sou|estou) gestante\b", "maternidade", text)
+    text = re.sub(r"\b(?:teve|ganhou) (?:o |um |nosso )?bebe\b", "nascimento", text)
+    if "nasc" in text:  # "ficar em casa" with a newborn is not remote work
+        text = text.replace("ficar em casa", "")
     words = re.findall(r"[a-z0-9]+", text)
     words = [w for w in words if w not in STOPWORDS]
     if expand:
