@@ -27,7 +27,7 @@ def main() -> None:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("ask").add_argument("question")
     evaluation = commands.add_parser("eval")
-    evaluation.add_argument("--split", choices=["dev", "test"])
+    evaluation.add_argument("--split", choices=["dev", "test", "fresh"])
     evaluation.add_argument("--cases", type=Path, default=Path("evals/questions.jsonl"))
     serve = commands.add_parser("serve")
     serve.add_argument("--port", type=int, default=8000)

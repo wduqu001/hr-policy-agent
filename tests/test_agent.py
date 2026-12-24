@@ -115,12 +115,19 @@ def test_log_has_outcome_but_not_the_question(tmp_path):
     assert "J11" not in raw
 
 
+def test_generic_words_alone_are_not_a_match(agent):
+    # "prazo" and "pedir" appear in the vacation policy, resigning does not.
+    assert agent.ask("Quero pedir demissão, qual o prazo?").status == "handoff"
+    assert agent.ask("Como solicitar vale-transporte?").status == "handoff"
+
+
 def test_scores_do_not_drop(agent):
     cases = ROOT / "evals" / "questions.jsonl"
     dev, held_out = (evaluate(agent, load_cases(cases, s)) for s in ("dev", "test"))
-    assert dev["right_source"][0] == 15
-    assert held_out["right_source"][0] >= 12
-    assert dev["correct_refusal"][0] == held_out["correct_refusal"][0] == 5
+    assert dev["right_source"] == (23, 23)
+    assert dev["correct_refusal"][0] >= 18
+    assert held_out["right_source"][0] >= 13
+    assert held_out["correct_refusal"] == (5, 5)
 
 
 def test_web_endpoint(agent):

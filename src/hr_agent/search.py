@@ -13,6 +13,12 @@ STOPWORDS = set(
     "onde posso pode podem preciso precisa devo deve tenho tem ter ser sao foi fazer faco faz "
     "empresa isso esse essa este esta ate mais ja nao sim sobre voces voce".split()
 )
+# Words found in any HR question. They help rank sections, but sharing only these is not a match.
+GENERIC = set(
+    "prazo solicitar pedir pedido direito dia dias ano mes semana hora trabalho trabalhar colaborador "
+    "gestor rh portal data inicio fim limite pagar pago pagamento quem salario medico consulta politica "
+    "enviar aprovar".split()
+)
 # Everyday words people use for terms the policies write differently.
 SYNONYMS = {
     "folga": "ferias", "descanso": "ferias", "fracionar": "dividir", "parcelar": "dividir",
@@ -44,6 +50,9 @@ def tokenize(text: str, expand: bool = False) -> list[str]:
     return [_stem(w) for w in words]
 
 
+GENERIC_STEMS = {_stem(w) for w in GENERIC}
+
+
 class Index:
     def __init__(self, sections: list[Section], k1: float = 1.4, b: float = 0.6):
         self.sections, self.k1, self.b = sections, k1, b
@@ -58,9 +67,13 @@ class Index:
         return math.log(1 + (len(self.docs) - n + 0.5) / (n + 0.5))
 
     def search(self, question: str, k: int = 3) -> list[tuple[Section, float]]:
+        """Best sections that share at least one topic word with the question."""
         terms = set(tokenize(question, expand=True))
+        topics = terms - GENERIC_STEMS
         scored = []
         for section, doc, length in zip(self.sections, self.docs, self.lengths, strict=True):
+            if not topics & doc.keys():
+                continue
             norm = self.k1 * (1 - self.b + self.b * length / self.average)
             score = sum(self._idf(t) * doc[t] * (self.k1 + 1) / (doc[t] + norm) for t in terms if t in doc)
             if score > 0:
