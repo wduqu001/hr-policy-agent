@@ -75,3 +75,8 @@
 {"split": "fresh", "question": "Dá para dividir a conta do almoço?", "expect": "refused", "source": null}
 {"split": "fresh", "question": "Posso cancelar o plano odontológico?", "expect": "refused", "source": null}
 {"split": "fresh", "question": "Qual o banco que a empresa usa?", "expect": "refused", "source": null}
+{"split": "dev", "question": "Posso faltar para fazer mamografia?", "expect": "answered", "source": "RH-POL-002#8"}
+{"split": "dev", "question": "Tenho direito a dias para exames preventivos de câncer?", "expect": "answered", "source": "RH-POL-002#8"}
+{"split": "dev", "question": "Posso acompanhar minha esposa no pré-natal?", "expect": "answered", "source": "RH-POL-002#9"}
+{"split": "dev", "question": "Minha companheira está grávida, posso ir às consultas com ela?", "expect": "answered", "source": "RH-POL-002#9"}
+{"split": "dev", "question": "Quantos dias tenho de férias por ano?", "expect": "answered", "source": "RH-POL-001#1"}

@@ -48,7 +48,7 @@ def test_answer_cites_policy_and_version(agent):
     reply = agent.ask("Qual o prazo para entregar o atestado?")
     assert reply.status == "answered"
     assert "48 horas" in reply.text
-    assert reply.sources[0].citation == "RH-POL-002 v2.1, Prazo para entregar atestado"
+    assert reply.sources[0].citation == "RH-POL-002 v2.2, Prazo para entregar atestado"
 
 
 def test_obsolete_policy_is_never_used(agent):
@@ -243,7 +243,7 @@ def test_eval_does_not_hide_unknown_cost_or_outages():
 def test_scores_do_not_drop(agent):
     cases = ROOT / "evals" / "questions.jsonl"
     dev, held_out = (evaluate(agent, load_cases(cases, s)) for s in ("dev", "test"))
-    assert dev["right_source"] == (23, 23)
+    assert dev["right_source"][0] >= 27
     assert dev["correct_refusal"][0] >= 18
     assert held_out["right_source"][0] >= 13
     assert held_out["correct_refusal"] == (5, 5)

@@ -26,6 +26,8 @@ article p{margin:0}
 article.away{background:var(--warnbg);border-color:#eccf9f}
 article.away .tag{color:var(--warn)}
 .tag{font-size:14px;font-weight:600;color:var(--accent);margin-bottom:4px!important}
+article.error .tag{color:var(--muted)}
+.source{margin-top:12px!important;border-top:1px solid var(--line);padding-top:10px;font-size:15px;color:var(--accent)}
 details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:15px}
 summary{cursor:pointer;color:var(--accent)}
 details p{margin-top:6px;color:var(--muted)}
@@ -45,7 +47,7 @@ footer{margin-top:28px;font-size:14px;color:var(--muted)}
 <footer>Demonstração. A Nimbária e suas políticas são fictícias. Vale sempre o documento oficial.</footer>
 </main>
 <script>
-const ideas = ["Posso dividir minhas férias?", "Qual o prazo para entregar o atestado?", "Declaração de horas abona o dia todo?", "Esqueci de bater o ponto, e agora?", "Qual é o meu saldo de férias?"];
+const ideas = ["Posso dividir minhas férias?", "Qual o prazo para entregar o atestado?", "Posso faltar para fazer exame preventivo?", "Esqueci de bater o ponto, e agora?", "Qual é o meu saldo de férias?"];
 const $ = id => document.getElementById(id);
 const add = (parent, tag, text, cls) => {
   const node = document.createElement(tag);
@@ -57,15 +59,20 @@ const add = (parent, tag, text, cls) => {
 function show(question, reply) {
   const card = document.createElement("article");
   const answered = reply.status === "answered";
-  if (!answered) card.className = "away";
+  if (!answered) card.className = reply.status === "error" ? "error" : "away";
   add(card, "h2", question);
-  if (!answered) add(card, "p", "Melhor falar com o canal certo", "tag");
+  if (!answered) add(card, "p", reply.status === "error" ? "Assistente fora do ar" : "Melhor falar com o canal certo", "tag");
   add(card, "p", reply.text);
   for (const s of reply.sources || []) {
+    const since = "Em vigor desde " + s.effective.split("-").reverse().join("/");
+    if (s.text === reply.text) {
+      add(card, "p", "Texto da política " + s.citation + ". " + since + ".", "source");
+      continue;
+    }
     const box = add(card, "details");
     add(box, "summary", "Fonte: " + s.citation);
     add(box, "p", s.text);
-    add(box, "p", "Em vigor desde " + s.effective.split("-").reverse().join("/"));
+    add(box, "p", since);
   }
   $("answers").prepend(card);
 }
