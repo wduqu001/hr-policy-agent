@@ -2,7 +2,7 @@
 
 Employees ask HR questions in Portuguese. The assistant answers from the company's own policies, shows the policy, version and date, and sends the person to HR when the policies don't have the answer.
 
-On 88 labelled questions, the `claude` engine cited the right policy for **50 of 50** and refused **38 of 38** it should not answer, in each of three runs. The free offline engine got 47 of 50 and 32 of 38. [How to read those numbers](#results) is below.
+On 90 labelled questions, the `claude` engine cited the right policy for **52 of 52** and refused **38 of 38** it should not answer, in each of three runs. The free offline engine got 49 of 52 and 32 of 38. [How to read those numbers](#results) is below.
 
 ![The assistant answering whether an employee can miss work for a preventive exam, with the policy, version and date under the answer](docs/demo.png)
 
@@ -44,7 +44,7 @@ flowchart LR
 
 ## Decisions
 
-- **No vector database.** The whole policy set is about 6,000 characters, so it fits in one prompt. That changes with hundreds of documents.
+- **No vector database.** The whole policy set is about 6,500 characters, so it fits in one prompt. That changes with hundreds of documents.
 - **Refusing beats guessing.** Words such as "prazo" and "solicitar" appear in almost any HR question. The search needs at least one topic word in common before it answers, otherwise "I want to resign, what's the deadline?" returns the vacation deadline.
 - **The cutoff scales.** Search scores rise as policies are added, so a fixed cutoff would make the assistant less careful over time. Scores are measured relative to the size of the policy set.
 - **The log keeps outcomes, not questions.** It records status, sources, cost and time. The price is that HR can't read back what people asked.
@@ -52,11 +52,11 @@ flowchart LR
 
 ## Results
 
-88 labelled questions, December 2026:
+90 labelled questions, December 2026:
 
 | | `extractive`: right source | `extractive`: correct refusal | `claude`: right source | `claude`: correct refusal |
 |---|---|---|---|---|
-| `dev`, used for tuning the search | 33/34 | 18/20 | 34/34 | 20/20 |
+| `dev`, used for tuning the search | 35/36 | 18/20 | 36/36 | 20/20 |
 | `test`, not used for tuning* | **14/16** | **4/4** | **16/16** | **4/4** |
 | `fresh`, off-topic only, not used for tuning | | 10/14 | | 14/14 |
 
@@ -64,13 +64,18 @@ flowchart LR
 
 The 4 offline `fresh` misses were written to break the topic-word rule, by reusing a policy word for something else. "Como vender meu notebook antigo?" (selling an old laptop) returns the rule for selling vacation days. That is why the page presents an offline answer as the closest passage it found, with a way to reach HR. Claude refused all four.
 
-The `claude` numbers were the same in three runs with Claude Haiku 5.5 and the current instructions, at about US$0.03 a run. In each run, 5 of the 38 refusals were made by the guardrails before any model call. An earlier version of the instructions scored 37 of 38: asked whether the company bridges a Thursday holiday, it answered "no" from the rule about when vacations can start. The instructions were changed because of that miss, so passing it now is not independent evidence.
+The `claude` numbers were the same in three runs with Claude Haiku 5.5, at about US$0.04 a run. In each run, 5 of the 38 refusals were made by the guardrails before any model call.
 
-The scores only check the cited section, so the 150 answers were also compared with the policy text, though not yet by anyone from HR. Three had problems the score doesn't show:
+Getting there took a change in the reply format. When the adoption rule was made longer, Claude started sending paternity and adoption questions to HR, and prompt wording that fixed those broke the refusal of "does the company bridge a Thursday holiday?". Now Claude writes down which rule covers the question before deciding whether it can answer. These questions were used to make that change, so passing them is not independent evidence.
 
-- One opened with "yes" to 3 hours of overtime, then said the limit is 2.
-- One said the policy sets no notice period for adoption, but it does.
-- One added job and salary protection to the adoption rule, which that section doesn't mention.
+The scores only check the cited section, so the answers were also compared with the policy text, though not yet by anyone from HR. Four of the 156 had problems the score doesn't show:
+
+- One gave a new parent only the father's leave, without the mother's.
+- One said the 120 days of adoption leave go to the woman, but in a joint adoption either person can take them.
+- One applied the early-birth notice rule to adoption.
+- One said the company doesn't pay after day 15 of sick leave, which the policy implies but doesn't state.
+
+Two more mentioned the early-birth notice rule without saying it only starts in 2027.
 
 The questions, the word list and the policies share an author, so expect lower scores with real employees. A pilot should start by collecting their actual questions.
 
@@ -90,7 +95,7 @@ With Claude:
 
 ```bash
 # create a .env file with ANTHROPIC_API_KEY=... (Git ignores it)
-uv run --env-file .env hr-agent --engine claude eval --save logs/answers.csv   # paid: 88 questions at most
+uv run --env-file .env hr-agent --engine claude eval --save logs/answers.csv   # paid: 90 questions at most
 uv run --env-file .env hr-agent --engine claude serve      # port 8000
 uv run hr-agent serve --port 8001                          # offline, side by side
 ```
