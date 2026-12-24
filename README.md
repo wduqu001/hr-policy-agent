@@ -2,7 +2,7 @@
 
 Employees ask HR questions in Portuguese. The assistant answers from the company's own policies, shows the policy, version and date, and sends the person to HR when the policies don't have the answer.
 
-On 88 labelled questions, the `claude` engine cited the right policy for **50 of 50** and refused **38 of 38** it should not answer. The free offline engine got 47 of 50 and 32 of 38. [How to read those numbers](#results) is below.
+On 88 labelled questions, the `claude` engine cited the right policy for **50 of 50** and refused **37 of 38** it should not answer. The free offline engine got 47 of 50 and 32 of 38. [How to read those numbers](#results) is below.
 
 ![The assistant answering whether an employee can miss work for a preventive exam, with the policy, version and date under the answer](docs/demo.png)
 
@@ -56,7 +56,7 @@ flowchart LR
 
 | | `extractive`: right source | `extractive`: correct refusal | `claude`: right source | `claude`: correct refusal |
 |---|---|---|---|---|
-| `dev`, used for tuning the search | 33/34 | 18/20 | 34/34 | 20/20 |
+| `dev`, used for tuning the search | 33/34 | 18/20 | 34/34 | 19/20 |
 | `test`, not used for tuning* | **14/16** | **4/4** | **16/16** | **4/4** |
 | `fresh`, off-topic only, not used for tuning | | 10/14 | | 14/14 |
 
@@ -64,7 +64,9 @@ flowchart LR
 
 The 4 offline `fresh` misses were written to break the topic-word rule, by reusing a policy word for something else. "Como vender meu notebook antigo?" (selling an old laptop) returns the rule for selling vacation days. That is why the page presents an offline answer as the closest passage it found, with a way to reach HR. Claude refused all four.
 
-The `claude` numbers come from a single run with Claude Haiku 5.5, and 5 of its 38 refusals were made by the guardrails before any model call. The scores only check the cited section, so the 50 answers were also compared with the policy text, though not yet by anyone from HR. No deadline, number of days or payment rule was wrong, but several answers added facts nobody asked for, and a few assumed something about the person. The instructions were tightened afterwards, and **the run has not been repeated since**.
+The `claude` numbers come from two runs with Claude Haiku 5.5, and the table shows the lower one. The first refused 38 of 38. After its instructions were tightened, the second refused 37 of 38: asked whether the company bridges a Thursday holiday, it answered "no" from the rule about when vacations can start. In both runs, 5 refusals were made by the guardrails before any model call.
+
+The scores only check the cited section, so the answers were also compared with the policy text, though not yet by anyone from HR. No deadline, number of days or payment rule was wrong. Two instructions were added after the second run, for that miss and for answers that asked the person for more details, and **they have not been measured yet**.
 
 The questions, the word list and the policies share an author, so expect lower scores with real employees. A pilot should start by collecting their actual questions.
 
