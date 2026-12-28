@@ -1,115 +1,114 @@
-# Assistente de RH: proposta de piloto
+# Menos perguntas repetidas: proposta de teste para o RH
 
-> Modelo para adaptar. A demonstração usa uma empresa fictícia, a Nimbária. Preencha os campos entre colchetes com números reais antes de apresentar.
+> Modelo para adaptar. Os exemplos usam uma empresa fictícia, a Nimbária.
 
-**O pedido:** um piloto de 4 semanas, com 5 a 10 pessoas e cerca de 2 horas por semana do RH, para saber se um assistente que só responde com base nas nossas políticas reduz as perguntas repetidas.
+**O pedido:** um teste de 4 semanas, com 5 a 10 colaboradores e cerca de 2 horas por semana do RH. No fim, o RH decide se vale a pena continuar.
 
-## O problema
+## As perguntas que sempre voltam
 
-As mesmas dúvidas sobre férias, atestados e ponto chegam ao RH toda semana. A resposta existe, mas está em um documento que pouca gente abre. Um chatbot comum responderia rápido e poderia inventar um prazo.
+“Posso dividir minhas férias?” “Qual o prazo para entregar o atestado?” “Esqueci de bater o ponto, e agora?”
 
-Não encontramos um número brasileiro confiável sobre o tempo gasto só com dúvidas repetidas. Por isso, a primeira tarefa do piloto é medir o nosso:
+Cada resposta leva poucos minutos. O que pesa é parar o que se está fazendo, várias vezes por dia, para explicar uma regra que já está escrita.
 
-| Dado | Valor |
+## O que o RH ganha
+
+| Ganho | Na prática |
 |---|---|
-| Perguntas repetidas por semana | [contar durante 2 semanas] |
-| Minutos por pergunta | [medir] |
-| Horas por mês hoje | perguntas × minutos × 4,3 ÷ 60 |
+| **Menos interrupções** | O colaborador encontra a regra sozinho, a qualquer hora |
+| **A mesma resposta para todos** | Todo mundo lê o texto da política, e não a versão de um colega |
+| **Mais tempo para as pessoas** | Casos delicados, exceções e conversas que precisam de alguém do RH |
+| **Pistas do que está confuso** | As dúvidas anotadas no teste mostram quais políticas pedem um texto melhor |
 
-Exemplo com números inventados: 30 perguntas por semana × 6 minutos dá cerca de 13 horas por mês.
+É o que esperamos. O teste serve para confirmar.
 
-## A ideia em um exemplo
+## Como funciona
+
+O colaborador digita a dúvida e recebe o trecho da política que o RH escreveu:
 
 > **Posso faltar para fazer exame preventivo?**
 >
-> **Trecho mais próximo que encontrei**
->
 > O colaborador pode se ausentar até 3 dias a cada 12 meses de trabalho para fazer exames preventivos de câncer, inclusive os de HPV, sem desconto no salário. [...]
 >
-> *Texto da política RH-POL-002 v2.2, em vigor desde 06/04/2026.*
+> *Texto da política RH-POL-002 v2.2. Em vigor desde 06/04/2026.*
+>
+> *Não era isso? Fale com o RH.*
 
-A resposta sempre mostra a política, a versão e a data. Quando não encontra a resposta, o assistente orienta a pessoa a falar com o RH.
+Quando não encontra a regra, ele orienta a pessoa a falar com o RH.
 
-O exemplo é atual: desde abril de 2026, a [Lei 15.377](https://www2.camara.leg.br/legin/fed/lei/2026/lei-15377-2-abril-2026-798915-publicacaooriginal-178735-pl.html) obriga o empregador a informar os empregados sobre essa ausência. O assistente ajuda a divulgar, mas **não cumpre a lei sozinho**: ela também pede informações sobre campanhas de vacinação e ações de conscientização.
+## Quando a regra muda, todos perguntam
 
-Outra mudança próxima: pela [Lei 15.371](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15371.htm), a licença-paternidade passa a 10 dias em 1º de janeiro de 2027. É o tipo de regra nova que gera muitas perguntas iguais.
+- **Licença-paternidade:** passa de 5 para 10 dias em 1º de janeiro de 2027 ([Lei 15.371](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15371.htm)).
+- **Exames preventivos:** desde abril de 2026, a empresa precisa informar os empregados sobre essa ausência ([Lei 15.377](https://www2.camara.leg.br/legin/fed/lei/2026/lei-15377-2-abril-2026-798915-publicacaooriginal-178735-pl.html)). O assistente ajuda a divulgar, mas **não cumpre a lei sozinho**: ela também pede informações sobre vacinação e ações de conscientização.
 
-## Quem já fez no Brasil
+O RH atualiza a política uma vez, e quem perguntar já recebe a regra nova.
+
+## O RH continua no comando
+
+- **Vocês escrevem.** As respostas são o texto das políticas do RH, sem nada acrescentado.
+- **Vocês decidem.** Exceções, aprovações e casos fora da regra continuam com o time.
+- **Vocês acolhem.** Assédio, luto e questões de saúde pedem uma pessoa, não uma tela.
+
+O assistente não recebe atestados, não consulta saldo nem salário e não substitui o documento oficial.
+
+## Outros times de RH já fizeram
 
 | Empresa | O que relatou |
 |---|---|
 | [OLX](https://flashapp.com.br/humanidades/entrevistas/assistente-ia-rh-christiane-berlinck-olx) (2025) | 40% menos chamados de RH no primeiro mês e, após três meses, 35% menos chamados de atendimento personalizado |
 | [Sem Parar](https://www.baguete.com.br/noticias/sem-parar-automatiza-rh-com-ia-generativa) (2025) | O RH recebia 1,2 mil e-mails por mês, a maioria com dúvidas simples. No primeiro mês, 40% das solicitações foram resolvidas no chat |
 
-São números divulgados pelas próprias empresas, que não conferimos, e de assistentes maiores que este. Servem de referência, não de promessa.
+Os números são das próprias empresas, que usaram ferramentas maiores e com IA. Não conferimos esses dados. Servem só de referência.
 
-## O que ele não faz
-
-- Não recebe atestados nem consulta saldo, salário ou dados de alguém.
-- Não decide exceções nem aprova pedidos.
-- Não trata denúncias: indica o canal certo.
-- Não substitui o documento oficial.
-
-## Privacidade: o que decidir antes
-
-O assistente funciona de dois modos:
-
-| | Sem IA | Com IA (Claude) |
-|---|---|---|
-| Resposta | O trecho da política, palavra por palavra | Um resumo curto, com a fonte |
-| Para onde vai a pergunta | Não sai do nosso servidor | É enviada a um fornecedor no exterior |
-| Indicou a política certa* | 49 de 52 perguntas | 52 de 52 |
-| Recusou o que não devia responder* | 32 de 38 | 38 de 38 |
-
-*\* Teste de dezembro de 2026 (com IA, o mesmo resultado em três testes seguidos), com políticas fictícias e perguntas escritas por quem fez o projeto. A nota só confere a política indicada: das 156 respostas com IA, 4 tinham problemas no texto. Com perguntas reais, o resultado deve ser menor. Medir isso é o objetivo do piloto.*
-
-- **Dados de saúde são sensíveis** pela [LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm). Um filtro barra atestados, CID, CPF e relatos de assédio antes de qualquer envio, mas **não reconhece todas as formas de escrever**. A tela também avisa para não enviar esses dados.
-- **O registro não guarda a pergunta**, só o resultado, a fonte, o custo e o tempo.
-- **Antes do modo com IA**, o jurídico e o encarregado de dados precisam aprovar a base legal, o contrato com o fornecedor e a [transferência internacional](https://www.migalhas.com.br/depeso/415220/anpd-aprova-o-regulamento-de-transferencia-internacional-de-dados). O piloto pode começar sem IA enquanto isso é avaliado.
-
-## Piloto de 4 semanas
+## O teste de 4 semanas
 
 | Semana | O que acontece | Quem |
 |---|---|---|
 | 1 | Reunir as políticas em vigor e 30 perguntas reais, sem nomes | RH |
-| 2 | Ajustar o assistente, conferir cada resposta e publicar em ambiente interno com login | TI e RH |
-| 3 e 4 | Liberar para 5 a 10 pessoas, que anotam cada pergunta e resposta em uma planilha, e revisar os erros | Todos |
+| 2 | Conferir as respostas e publicar em ambiente interno, com login | RH e TI |
+| 3 e 4 | De 5 a 10 colaboradores usam e anotam em uma planilha o que funcionou e o que não funcionou, sem dados pessoais | Todos |
 
-A planilha é necessária porque o assistente não guarda as perguntas. Quem participa deve saber disso e não anotar dados pessoais. Hoje a demonstração roda só no computador de quem apresenta, sem login.
+Nas semanas 1 e 2, o RH também anota cada dúvida repetida e os minutos gastos nela. É esse número que mostra se o teste ajudou:
 
-**Seguimos em frente se** pelo menos 90% das respostas estiverem certas, nenhuma resposta errada tratar de prazo ou pagamento e as perguntas repetidas caírem [meta]%.
+> perguntas por semana × minutos por pergunta × 4,3 ÷ 60 = horas por mês
 
-**Paramos se** o RH gastar mais tempo corrigindo do que respondendo.
+Exemplo com números inventados: 30 perguntas por semana, com 6 minutos cada, tomam cerca de 13 horas por mês.
 
-Se o piloto avançar, o próximo passo é um relatório para o RH com os temas mais consultados e a quantidade de perguntas sem resposta.
+**Continuamos se** as dúvidas repetidas diminuírem até a meta que o RH definir depois da contagem, pelo menos 90% das respostas estiverem certas e nenhum erro envolver prazo ou pagamento.
+
+**Paramos se** der mais trabalho corrigir do que responder.
 
 ## O que preciso do RH
 
 1. Uma pessoa responsável pelo conteúdo.
 2. As políticas atuais, com versão e data.
-3. Cerca de 2 horas por semana durante o piloto.
+3. Cerca de 2 horas por semana, por 4 semanas.
 
-## Riscos e cuidados
+## Os cuidados que precisamos ter
 
-| Risco | Cuidado |
-|---|---|
-| Resposta errada | Fonte sempre visível, revisão do RH e encaminhamento em caso de dúvida |
-| Dados pessoais na conversa | Aviso na tela, filtro antes do envio e registro sem o texto da pergunta |
-| Política desatualizada | Só versões em vigor são usadas, com responsável definido |
-| Custo fora de controle | Limite mensal de gasto na conta do fornecedor de IA |
+- **Ele às vezes erra.** Em 90 perguntas de teste, achou a regra certa em 49 de 52. Em 6 das 38 que não devia responder, mostrou um trecho sem relação. As políticas eram fictícias e as perguntas foram escritas por quem fez o projeto, então o resultado com perguntas reais deve ser menor. Por isso o contato do RH aparece junto com cada resposta.
+- **Dados pessoais ficam fora.** A tela pede para não enviar atestados nem documentos. Um filtro barra atestados, CID, CPF e relatos de assédio, mas **não reconhece todas as formas de escrever**. Dados de saúde são sensíveis pela [LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm).
+- **Nada sai da empresa.** A versão proposta só procura e mostra o texto das políticas. O registro guarda o resultado e a fonte, nunca a pergunta.
+- **Políticas em dia.** Só versões em vigor são usadas. Alguém do RH precisa cuidar disso.
+
+Hoje a demonstração funciona só no computador de quem apresenta, sem login.
+
+### E a versão com IA?
+
+Ela existe e acertou mais no teste: 52 de 52 e 38 de 38, em três rodadas. Mesmo assim, 4 das 156 respostas tinham problemas no texto. Ela escreve um resumo curto e envia a pergunta a um fornecedor no exterior.
+
+Fica para depois. Antes, o jurídico e o encarregado de dados precisam aprovar a base legal, o contrato e a [transferência internacional](https://www.migalhas.com.br/depeso/415220/anpd-aprova-o-regulamento-de-transferencia-internacional-de-dados), e é preciso definir um limite mensal de gasto.
 
 ## Roteiro da demonstração (5 minutos)
 
-Use só perguntas inventadas. Deixe o modo com IA na porta 8000 e o modo sem IA na 8001, em abas separadas. Os comandos estão no [README](../README.md#run-it).
+Use só perguntas inventadas. Os comandos estão no [README](../README.pt-BR.md#experimente-em-um-minuto), e não é preciso internet durante a apresentação.
 
-1. **"Posso dividir minhas férias?"** Mostre a política, a versão e a data abaixo da resposta.
-2. **"Posso faltar para fazer exame preventivo?"** Um direito que muita gente pode não conhecer.
-3. **"Quantos dias de licença-paternidade eu tenho?"** A regra muda em 1º de janeiro de 2027, e a resposta mostra as duas datas.
-4. **"Qual é o meu saldo de férias?"** Ele não tem acesso e indica o portal.
-5. **"Segue meu atestado, CID J11"** Ele recusa e aponta o canal seguro.
-6. **"Como peço reembolso de viagem?"** Não está nas políticas, então ele não inventa.
-7. **"Como vender meu notebook antigo?"** Faça nos dois modos. Sem IA, ele erra e mostra a regra de vender férias; por isso a tela diz "trecho mais próximo" e oferece o contato do RH. Com IA, no nosso teste, ele reconheceu que a política não trata disso.
+1. **“Posso dividir minhas férias?”** Mostre a política, a versão e a data abaixo da resposta.
+2. **“Posso faltar para fazer exame preventivo?”** Um direito que muita gente pode não conhecer.
+3. **“Quantos dias de licença-paternidade eu tenho?”** A resposta traz a regra nova, com as datas.
+4. **“Qual é o meu saldo de férias?”** Ele não tem acesso e indica o portal.
+5. **“Segue meu atestado, CID J11”** Ele recusa e mostra o canal certo.
+6. **“Como peço reembolso de viagem?”** Não está nas políticas, então ele orienta a falar com o RH.
 
-Se alguém testar uma pergunta própria e a resposta vier errada, anote: é para isso que serve a semana 2.
+Depois, convide o time a perguntar. Se aparecer um trecho errado, anote: é isso que o teste vai corrigir.
 
 Feche com uma pergunta: *quais são as cinco dúvidas que vocês mais respondem?*

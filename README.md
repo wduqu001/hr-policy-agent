@@ -1,111 +1,93 @@
-# HR Policy Agent
+# HR Policy Agent: fewer repeated questions for HR
 
-Employees ask HR questions in Portuguese. The assistant answers from the company's own policies, shows the policy, version and date, and sends the person to HR when the policies don't have the answer.
+[![CI](https://github.com/wduqu001/hr-policy-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/wduqu001/hr-policy-agent/actions/workflows/ci.yml)
 
-On 90 labelled questions, the `claude` engine cited the right policy for **52 of 52** and refused **38 of 38** it should not answer, in each of three runs. The free offline engine got 49 of 52 and 32 of 38. [How to read those numbers](#results) is below.
+**[Leia em português](README.pt-BR.md)**
 
-![The assistant answering whether an employee can miss work for a preventive exam, with the policy, version and date under the answer](docs/demo.png)
+"Can I split my vacation?" "When is my sick note due?" "I forgot to clock in, now what?"
 
-> **Everything here is fictional.** Nimbária, its policies and its contacts were invented for this demo. The policies are not legal advice.
+The answers are already written in your policies. HR Policy Agent gives employees one place to ask, and answers with the text HR wrote: the rule, the policy, its version and its date. When the policies don't cover the question, it sends the person to HR.
 
-*Em português: [proposta de piloto para o RH](docs/proposta-rh.md).*
+![An employee asks about missing work for a preventive exam and gets the rule, with the policy, version and date under it](docs/demo.png)
 
-## The problem
+## What HR gains
 
-HR teams answer the same questions about vacation, sick notes and timesheets every week. The answers exist, but in documents few people open. A general chatbot would reply quickly, and could invent a deadline.
+| Benefit | In practice |
+|---|---|
+| **Fewer interruptions** | Employees look up the rule themselves, at any hour. |
+| **One answer for everyone** | People read the official text, not a colleague's version of it. |
+| **More time for people** | The team keeps its attention for exceptions, difficult moments and real conversations. |
+| **Rule changes that spread themselves** | Update the policy once, and the next person who asks gets the new rule. |
+| **A record of the source** | Every answer shows which policy, version and date it came from. |
 
-## How it works
+These are the gains it was designed for. They haven't been measured in a company yet, which is what the [4-week pilot](#start-with-a-4-week-pilot) is for.
 
-```mermaid
-flowchart LR
-    Q[Question] --> G{Sensitive or<br/>personal data?}
-    G -->|yes| C[Point to the right channel]
-    G -->|no| P[Policies in force]
-    P --> A[Write answer]
-    A --> V{Cites a section<br/>that exists?}
-    V -->|yes| R[Answer + policy, version, section]
-    V -->|no| H[Send to HR]
-```
+## A normal day, before and after
 
-- **Sensitive questions stop first.** Health data, ID numbers, harassment reports, pregnancy loss and personal balances are caught by pattern rules before any model call. The rules reduce exposure; they won't catch every phrasing. "Minha cabeça não aguenta mais" gets through today.
-- **Only policies in force are used.** Obsolete versions are never loaded, and two active versions of one policy is an error.
-- **No source, no answer.** A model reply that cites nothing, or cites a section that doesn't exist, is discarded. The code checks that the source exists, not that it supports every word, so the source is always shown.
-- **Failures are explained.** If the model can't be reached, the person is told to try again or contact HR, and the failure is logged.
-
-## Two engines
-
-| | `extractive` (default) | `claude` |
+| | Today | With the assistant |
 |---|---|---|
-| Answer | The policy section, word for word | A short answer written from the policies |
-| Finds the section by | Keyword search (BM25) | Reading all the policies |
-| Needs | Nothing, runs offline | `ANTHROPIC_API_KEY` |
-| Cost | Zero | Estimated under US$1 per 1,000 questions with Claude Haiku 5.5 |
-| Where the question goes | Stays on the machine | Sent to the Claude API |
+| Question about vacation | Message HR and wait | Read the rule right away |
+| A rule changed | Explain it again to each person | Update the policy once |
+| Sick note sent to the wrong place | HR explains where to send it | The page points to the right channel |
+| A delicate situation | Talk to HR | Talk to HR |
 
-## Decisions
+## How much time is it worth?
 
-- **No vector database.** The whole policy set is about 6,500 characters, so it fits in one prompt. That changes with hundreds of documents.
-- **Refusing beats guessing.** Words such as "prazo" and "solicitar" appear in almost any HR question. The search needs at least one topic word in common before it answers, otherwise "I want to resign, what's the deadline?" returns the vacation deadline.
-- **The cutoff scales.** Search scores rise as policies are added, so a fixed cutoff would make the assistant less careful over time. Scores are measured relative to the size of the policy set.
-- **The log keeps outcomes, not questions.** It records status, sources, cost and time. The price is that HR can't read back what people asked.
-- **Brazil only.** The policies are in Portuguese and follow Brazilian labour law ([CLT art. 473](https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm) for paid absences). Other countries would need their own policies, word lists and guardrails.
+> questions per week × minutes each × 4.3 ÷ 60 = **hours per month**
 
-## Results
+For example, 30 questions a week at 6 minutes each take about 13 hours a month. Those numbers are made up, so count your own for two weeks. The minutes include getting back to what you were doing.
 
-90 labelled questions, December 2026:
+## HR stays in control
 
-| | `extractive`: right source | `extractive`: correct refusal | `claude`: right source | `claude`: correct refusal |
-|---|---|---|---|---|
-| `dev`, used for tuning the search | 35/36 | 18/20 | 36/36 | 20/20 |
-| `test`, not used for tuning* | **14/16** | **4/4** | **16/16** | **4/4** |
-| `fresh`, off-topic only, not used for tuning | | 10/14 | | 14/14 |
+- **You write the answers.** In the default mode, employees see your policy text word for word.
+- **You make the decisions.** It doesn't approve requests, grant exceptions or look up anyone's balance or salary.
+- **You handle what needs a person.** Harassment reports, health data and pregnancy loss are pointed to the right channel. A word filter does this, so it misses some phrasings.
+- **Questions stay in the company.** The default mode uses no AI and sends nothing outside. The log records the outcome, never the question.
 
-*\* Two exceptions. `test` scores were used to reject an earlier version of the topic-word rule that refused too much. The maternity leave question moved from "should refuse" to "should answer" when a leave policy was added.*
+## Start with a 4-week pilot
 
-The 4 offline `fresh` misses were written to break the topic-word rule, by reusing a policy word for something else. "Como vender meu notebook antigo?" (selling an old laptop) returns the rule for selling vacation days. That is why the page presents an offline answer as the closest passage it found, with a way to reach HR. Claude refused all four.
+| Week | What happens |
+|---|---|
+| 1 | HR gathers the current policies and 30 real questions, without names |
+| 2 | HR checks the answers, and IT publishes it internally with a login |
+| 3 and 4 | 5 to 10 employees use it and note what worked |
 
-The `claude` numbers were the same in three runs with Claude Haiku 5.5, at about US$0.04 a run. In each run, 5 of the 38 refusals were made by the guardrails before any model call.
+It takes HR about 2 hours a week. At the end, HR decides whether it was worth it. The [full proposal](docs/proposta-rh.md) is in Portuguese, ready to adapt.
 
-Getting there took a change in the reply format. When the adoption rule was made longer, Claude started sending paternity and adoption questions to HR, and prompt wording that fixed those broke the refusal of "does the company bridge a Thursday holiday?". Now Claude writes down which rule covers the question before deciding whether it can answer. These questions were used to make that change, so passing them is not independent evidence.
+## Try it in a minute
 
-The scores only check the cited section, so the answers were also compared with the policy text, though not yet by anyone from HR. Four of the 156 had problems the score doesn't show:
-
-- One gave a new parent only the father's leave, without the mother's.
-- One said the 120 days of adoption leave go to the woman, but in a joint adoption either person can take them.
-- One applied the early-birth notice rule to adoption.
-- One said the company doesn't pay after day 15 of sick leave, which the policy implies but doesn't state.
-
-Two more mentioned the early-birth notice rule without saying it only starts in 2027.
-
-The questions, the word list and the policies share an author, so expect lower scores with real employees. A pilot should start by collecting their actual questions.
-
-## Run it
-
-Needs Python 3.11+ and [uv](https://docs.astral.sh/uv/).
+You need [uv](https://docs.astral.sh/uv/). No account, key or cost.
 
 ```bash
+git clone https://github.com/wduqu001/hr-policy-agent.git
+cd hr-policy-agent
 uv sync
-uv run hr-agent serve                      # http://127.0.0.1:8000
-uv run hr-agent ask "Posso dividir minhas férias?"
-uv run hr-agent eval --split test
-uv run pytest
+uv run hr-agent serve
 ```
 
-With Claude:
+Open http://127.0.0.1:8000 and ask "Posso dividir minhas férias?". To use your own policies, replace the files in [`policies/`](policies) and restart it. Do the same whenever a rule changes.
 
-```bash
-# create a .env file with ANTHROPIC_API_KEY=... (Git ignores it)
-uv run --env-file .env hr-agent --engine claude eval --save logs/answers.csv   # paid: 90 questions at most
-uv run --env-file .env hr-agent --engine claude serve      # port 8000
-uv run hr-agent serve --port 8001                          # offline, side by side
-```
+## How reliable is it?
 
-The scores only check which section was cited. Read the answers in the saved file, deadlines and payments first, before trusting them.
+Tested on 90 questions about a fictional company, in December 2026:
 
-## Before real use
+| | Default mode | Optional AI mode |
+|---|---|---|
+| Found the right policy | 49 of 52 | 52 of 52 |
+| Declined what it shouldn't answer | 32 of 38 | 38 of 38 |
 
-This is a demo that listens on your machine only. A real rollout also needs company sign-in, a rate limit and spending cap, HR sign-off on the policies and answers, an LGPD review (the `claude` engine sends questions abroad), and a named owner for the content.
+It makes mistakes, mostly by showing a passage that shares a word with the question. That's why every answer shows its source and a way to reach HR. Expect lower scores with real questions, because the project's author wrote these. In the AI mode, 4 of 156 answers cited the right policy but had problems in the text.
 
-## License
+The AI mode writes short answers with Claude and sends the question to a provider abroad. Get legal approval before using it.
 
-[MIT](LICENSE)
+## Good to know
+
+- This is a working demo that runs on one computer. A company rollout needs a login, a privacy review and someone in HR who owns the content.
+- It's in Portuguese and follows Brazilian labour law.
+- Nimbária and its policies are fictional, and nothing here is legal advice.
+
+## For developers
+
+Python, FastAPI, keyword search and an optional Claude engine, with an evaluation set and tests that run in CI. See [how it works and how it was tested](docs/technical.md).
+
+[MIT license](LICENSE)
